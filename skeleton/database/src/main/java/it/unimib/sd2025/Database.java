@@ -63,6 +63,9 @@ public final class Database {
      */
     public String getValue(String key) {
         validateKey(key);
+        if (!this.data.containsKey(key)) {
+            throw new IllegalArgumentException("Key does not exist in the database");
+        }
         return this.data.get(key);
     }
 
@@ -75,7 +78,35 @@ public final class Database {
     public void setValue(String key, String value) {
         validateKey(key);
         validateValue(value);
+        if (this.data.containsKey(key)) {
+            throw new IllegalArgumentException("Key already exists in the database");
+        }
         this.data.put(key, value);
+    }
+
+    /**
+     * Modifies the value associated with the specified key.
+     * Checks the validity of the key and value.
+     * @param key the key whose value is to be modified
+     * @param value the new value to be set for the key
+     */
+    public void modifyValue(String key, String value) {
+        validateKey(key);
+        validateValue(value);
+        if (!this.data.containsKey(key)) {
+            throw new IllegalArgumentException("Key does not exist in the database");
+        }
+        this.data.put(key, value);
+    }
+
+    /**
+     * Removes the value associated with the specified key.
+     * Checks the validity of the key.
+     * @param key the key whose value is to be removed
+     */
+    public void removeValue(String key) {
+        validateKey(key);
+        this.data.remove(key);
     }
 
     /**
@@ -101,7 +132,7 @@ public final class Database {
      * @throws IllegalArgumentException if the key is null, empty, or does not exist in the database
      */
     public void validateKey(String key) {
-        if(key == null || key.isEmpty() || !this.data.containsKey(key)) {
+        if(key == null || key.isEmpty()) {
             throw new IllegalArgumentException("Key cannot be null");
         }
     }
