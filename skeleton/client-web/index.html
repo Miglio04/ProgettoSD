@@ -1,17 +1,40 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Example page</title>
+    <title>Index</title>
   </head>
   <body data-server-no-reload>
-    <h2>Hello World!</h2>
+    <h2>Utenti</h2>
+
+    <h2>Registrazione utente</h2>
+    <form>
+        <!-- aggiungere form per registrazione -->
+    </form>
+
+    <script src="utenti.js"></script>
+
     <script>
       const API_URI = "http://localhost:8080";
 
       window.onload = init();
 
+      async function loadUtenti() {
+        // funzione
+      }
+
+      async function addUtente() {
+        // funzione
+      }
+
+      async function createUtente() {
+        // funzione
+      }
+
       async function init() {
-        // Iniziare qui.
+        await loadUtenti();
+
+        let form = document.getElementById("input-form");
+        form.addEventListener("submit", createUtente);
       }
 
     </script>
