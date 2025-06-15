@@ -18,7 +18,7 @@ async function getUtente() {
     
 }
 
-// Effettua la chiamata POST "/utenti" e restituisce l'ID dell'utente creato.
+// Effettua la chiamata POST "/utenti" e restituisce l'ID dell'utente creato(CF?).
 async function postUtente() {
     
 }

@@ -4,30 +4,94 @@
     <title>Index</title>
   </head>
   <body data-server-no-reload>
+
     <h2>Utenti</h2>
 
+    <table border="1">
+      <thead>
+        <tr>
+          <th>CF</th>
+          <th>Nome</th>
+          <th>Cognome</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <!-- corpo aggiunto dalla funzione -->
+      </tbody>
+    </table>
+
+    <hr/>
+
     <h2>Registrazione utente</h2>
-    <form>
-        <!-- aggiungere form per registrazione -->
+
+    <form id="input-form" action="/utenti" method="POST">
+        <p>
+          <label for="CF">CF:</label>
+            <br>
+          <input type="text" id="input-CF" name="CF" value="" required>
+        </p>
+
+        <p>
+          <label for="nome">Nome:</label>
+            <br>
+          <input type="text" id="input-nome" name="nome" value="" required>
+        </p>
+
+        <p>
+          <label for="cognome">Cognome:</label>
+            <br>
+          <input type="text" id="input-cognome" name="cognome" value="" required>
+        </p>
+
+        <p>
+          <label for="email">Email:</label>
+            <br>
+          <input type="email" id="input-email" name="email" value="" required>
+        </p>
+
+        <p>
+          <input type="submit" value="Registra"/>
+        </p>
+
     </form>
 
     <script src="utenti.js"></script>
 
     <script>
-      const API_URI = "http://localhost:8080";
-
       window.onload = init();
 
+      // Ottiene l'elenco degli utenti e li mostra nella tabella.
       async function loadUtenti() {
         // funzione
       }
 
+      // Aggiunge l'utente nella tabella.
       async function addUtente() {
         // funzione
       }
 
-      async function createUtente() {
-        // funzione
+      // Aggiunge l'utente quando viene inviato il form.
+      async function createUtente(event) {
+        event.preventDefault();
+        
+        const CF = document.getElementById("input-CF").value;
+        const nome = document.getElementById("input-nome").value;
+        const cognome = document.getElementById("input-cognome").value;
+        const email = document.getElementById("input-email").value;
+        
+        let user = {
+          CF: CF,
+          nome: nome,
+          cognome: cognome,
+          email: email
+        }
+        
+        //per l'id usiamo il cf o altro??
+        const id = await postUtente(user);
+
+        user = await getUtente(id);
+        addUtente(user);
       }
 
       async function init() {
