@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Index</title>
+    <title>Carta Cultura Giovani</title>
   </head>
   <body data-server-no-reload>
 
@@ -29,25 +29,29 @@
         <p>
           <label for="CF">CF:</label>
             <br>
-          <input type="text" id="input-CF" name="CF" value="" required>
+          <input type="text" id="input-CF" name="CF" value="" pattern="[A-Z]{6}[0-9]{2}[A-EHLMPRST][0-9]{2}[A-Z][0-9]{3}[A-Z]"
+              maxlength="16" minlength="16"
+              placeholder="XXXXXX11X11X111X"
+              style="text-transform: uppercase;"
+              required>
         </p>
 
         <p>
           <label for="nome">Nome:</label>
             <br>
-          <input type="text" id="input-nome" name="nome" value="" required>
+          <input type="text" id="input-nome" name="nome" value="" placeholder="Mario" required>
         </p>
 
         <p>
           <label for="cognome">Cognome:</label>
             <br>
-          <input type="text" id="input-cognome" name="cognome" value="" required>
+          <input type="text" id="input-cognome" name="cognome" value="" placeholder="Rossi" required>
         </p>
 
         <p>
           <label for="email">Email:</label>
             <br>
-          <input type="email" id="input-email" name="email" value="" required>
+          <input type="email" id="input-email" name="email" value="" placeholder="email@domain.com" required>
         </p>
 
         <p>
@@ -63,12 +67,29 @@
 
       // Ottiene l'elenco degli utenti e li mostra nella tabella.
       async function loadUtenti() {
-        // funzione
+        //funzione
       }
 
       // Aggiunge l'utente nella tabella.
-      async function addUtente() {
-        // funzione
+      async function addUtente(utente) {
+        let CF = utente["CF"];
+
+        let tbody = document.getElementById("table-body");
+        let row = tbody.insertRow();
+
+        row.insertCell().innerText = CF;
+        row.insertCell().innerText = utente["nome"];
+        row.insertCell().innerText = utente["cognome"];
+        row.insertCell().innerText = utente["email"];
+        let action = row.insertCell();
+
+        let tasto = document.createElement("button");
+        tasto.type = "button";
+        tasto.innerText = "Accedi";
+        tasto.addEventListener("click", () => {
+          window.location.href = `utenti.html?id=${CF}`
+        });
+        action.appendChild(tasto);
       }
 
       // Aggiunge l'utente quando viene inviato il form.
@@ -80,22 +101,31 @@
         const cognome = document.getElementById("input-cognome").value;
         const email = document.getElementById("input-email").value;
         
-        let user = {
+        let utente = {
           CF: CF,
           nome: nome,
           cognome: cognome,
           email: email
         }
         
-        //per l'id usiamo il cf o altro??
-        const id = await postUtente(user);
+        // forse serve un try catch
+        await postUtente(utente);
 
-        user = await getUtente(id);
-        addUtente(user);
+        utente = await getUtente(CF);
+        addUtente(utente);
       }
+
+      /*async function loadTest() {
+        const utente = {"CF": "TEST", 
+          "nome": "test", 
+          "cognome": "test2",
+          "email": "email@test.it"};
+        addUtente(utente);
+      }*/
 
       async function init() {
         await loadUtenti();
+        //await loadTest();
 
         let form = document.getElementById("input-form");
         form.addEventListener("submit", createUtente);
@@ -105,3 +135,5 @@
   </body>
 
 </html>
+
+<!-- cosa succede se utente è già stato inserito? -->

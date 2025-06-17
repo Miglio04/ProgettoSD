@@ -8,19 +8,34 @@ function onError(msg, error) {
     alert(out);
 }
 
-// Effettua la chiamata GET "/utenti/{id}/buoni" e restituisce l'elenco dei buoni.
+// Effettua la chiamata GET "/utenti/{CF}/buoni" e restituisce l'elenco dei buoni.
 async function getBuoni() {
 
 }
 
-// Effettua la chiamata GET "/utenti/{id}/buoni/{id}" e restituisce il buono dal JSON.
+// Effettua la chiamata GET "/utenti/{CF}/buoni/{id}" e restituisce il buono dal JSON.
 async function getBuono() {
     
 }
 
-// Effettua la chiamata POST "/utenti/{id}/buoni" e restituisce l'ID del buono creato.
-async function postBuoni() {
+// Effettua la chiamata POST "/utenti/{CF}/buoni" e restituisce l'ID del buono creato.
+async function postBuono() {
     
+}
+
+// 
+async function putBuono() {
+
+}
+
+//
+async function deleteBuono() {
+
+}
+
+// forse unire con put
+async function consumaBuono() {
+
 }
 
 //valutare il resto delle funzioni

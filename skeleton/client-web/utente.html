@@ -1,10 +1,84 @@
 <!DOCTYPE html>
     <head>
-        <title>Utente X</title>
+        <title id="title-text"></title>
     </head>
 
     <body data-server-no-reload>
+        <p><img src="cartacultura.jpg" width="75" height="75" border="0" align="left"></p>
+        <h2 id="h2-text"></h2>
+        <p><a href="index.html">Log out</a></p>
 
+        <h3>Dettagli Profilo</h3>
+
+        <ul>
+            <li><b>CF: </b><span id="text-CF"></span></li>
+            <li><b>Nome: </b><span id="text-nome"></span></li>
+            <li><b>Cognome: </b><span id="text-congnome"></span></li>
+            <li><b>Email: </b><span id="text-email"></span></li>
+        </ul>
+
+        <h3>Contributo</h3>
+        
+        <ul>
+            <li><b>Disponibile: </b><span id="text-contributo"></span></li>
+            <li><b>Usato ma non consumato: </b><span id="text-bnc"></span></li>
+            <li><b>Usato e consumato: </b><span id="text-bc"></span></li>
+        </ul>
+
+        <p><a href="buoni.html">Vai ai buoni</a></p>
+
+        <h3>Crea buono</h3>
+
+        <form id="input-form" action="/keyboards" method="POST">
+            <p>
+                <label for="importo">Importo:</label>
+                    <br>
+                <input type="number" id="input-importo" name="importo" min="1" max="500" value="" required>
+            </p>
+
+            <p>
+                <input type="submit" value="Crea"/>
+            </p>
+        </form>
+
+        <script src="utenti.js"></script>
+        <script src="buoni.js"></script>
+
+        <script>
+            const params = new URLSearchParams(document.location.search);
+            const CF = params.get("CF");
+
+            window.onload = init();
+
+            async function loadUtente(CF) {
+                document.getElementById("title-text").innerText = `Home - Utente ${CF}`;
+                document.getElementById("h2-text").innerText = `Profilo Utente ${CF}`;
+
+                let user = await getUtente(CF);
+
+                document.getElementById("text-CF").innerText = user["id"];
+                document.getElementById("text-nome").innerText = user["name"];
+                document.getElementById("text-cognome").innerText = user["cognome"];
+                document.getElementById("text-email").innerText = user["email"];
+
+                document.getElementById("text-contributo").innerText = user["contributo"];
+                document.getElementById("text-bnc").innerText = user["bnc"];
+                document.getElementById("text-bc").innerText = user["bc"];
+
+                //document.getElementById("input-importo").setAttribute('max', user["contributo"])
+            }
+
+            //altre funzioni
+
+            async function init() {
+                await loadUtente(CF);
+
+                // Aggiunge l'event handler per la creazione di un nuovo commento.
+                let form = document.getElementById("input-form");
+                form.addEventListener("submit", (event) => createBuono(CF, event));
+            }
+
+        </script>
 
     </body>
 </html>
