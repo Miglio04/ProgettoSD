@@ -33,7 +33,7 @@ public class DBHandler {
         // Split the input string into substrings based on whitespace
         String[] tokens = inputString.split("\\s+");
         String command = tokens[0];
-        String key = tokens[1].trim();
+        String key = tokens.length > 1 ? tokens[1].trim() : null;
         String value = tokens.length > 2 ? tokens[2].trim() : null;
 
         switch (command) {
