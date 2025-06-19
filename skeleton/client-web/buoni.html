@@ -1,10 +1,87 @@
 <!DOCTYPE html>
     <head>
-        <title>Lista Buoni</title>
+        <title id="title-text"></title>
     </head>
     
     <body data-server-no-reload>
+        <h2 id="h2-text"></h2>
+        <input id="profile-button" type="button">
 
+        <hr/>
+
+        <table border="1">
+            <thead>
+                <tr>
+                <th>ID</th>
+                <th>Importo</th>
+                <th>Tipo</th>
+                <th>Stato</th>
+                <th>Data creazione</th>
+                <th>Data consumo</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+
+            </tbody>
+        </table>
+
+        <script src="config.js"></script>
+        <script src="buoni.js"></script>
+
+        <script>
+            const params = new URLSearchParams(document.location.search);
+            const cf = params.get("cf");
+
+            window.onload = init();
+
+            async function loadBuoni() {
+                document.getElementById("title-text").innerText = `Lista buoni - ${cf}`;
+                document.getElementById("h2-text").innerText = `Lista buoni di ${cf}`;
+
+                //continua
+            }
+
+            async function addBuono(buono) {
+                let id = buono["id"];
+
+                let tbody = document.getElementById("table-body");
+                let row = tbody.insertRow();
+
+                row.insertCell().innerText = id;
+                row.insertCell().innerText = buono["importo"];
+                row.insertCell().innerText = buono["tipo"];
+                row.insertCell().innerText = buono["stato"];
+                row.insertCell().innerText = buono["data_creazione"];
+                row.insertCell().innerText = buono["data_consumo"];
+                let action = row.insertCell();
+
+                if(buono["stato"] = "attivo") {
+                    let tasto = document.createElement("button");
+                    tasto.type = "button";
+                    tasto.innerText = "Rimuovi";
+                    tasto.addEventListener("click", () => removeBuono(id));
+                    actions.appendChild(tasto);
+                }
+
+                let tasto = document.createElement("button");
+                tasto.type = "button";
+                tasto.innerText = "Dettagli";
+                tasto.addEventListener("click", () => {
+                window.location.href = `buono.html?cf=${cf}&id=${id}`
+                });
+                action.appendChild(tasto);
+            }
+
+            async function removeBuono(id) {
+                //da fare
+            }
+
+            async function init() {
+                await loadBuoni(CF);
+
+            }
+
+        </script>
 
     </body>
 </html>
