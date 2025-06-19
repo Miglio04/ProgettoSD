@@ -1,6 +1,6 @@
 package it.unimib.sd2025;
 
-public class Handler {
+public class DBHandler {
 
     private String inputString;
     private Database database;
@@ -10,7 +10,7 @@ public class Handler {
      * @param inputString the input string to process
      * @param database the database to interact with
      */
-    public Handler(String inputString, Database database) {
+    public DBHandler(String inputString, Database database) {
         this.inputString = inputString.trim();
         this.database = database;
     }

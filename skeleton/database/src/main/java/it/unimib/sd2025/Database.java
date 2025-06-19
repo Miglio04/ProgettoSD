@@ -15,6 +15,7 @@ public final class Database {
      * It must be a non-null and non-empty string.
      */
     private String name;
+
     /**
      * Thread-safe storage for key-value pairs.
      * Uses ConcurrentHashMap to allow concurrent access.

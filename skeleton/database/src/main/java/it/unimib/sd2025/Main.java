@@ -11,6 +11,7 @@ public class Main {
      * Porta di ascolto.
      */
     public static final int PORT = 3030;
+    private static Database database;
 
     /**
      * Avvia il database e l'ascolto di nuove connessioni.
@@ -19,6 +20,7 @@ public class Main {
         var server = new ServerSocket(PORT);
 
         System.out.println("Database listening at localhost:" + PORT);
+        database = new Database("mydb");
 
         try {
             while (true)
@@ -48,11 +50,17 @@ public class Main {
                 String inputLine;
 
                 while ((inputLine = in.readLine()) != null) {
+
+                    DBHandler handler = new DBHandler(inputLine, database);
+
                     if (".".equals(inputLine)) {
                         out.println("bye");
                         break;
                     }
-                    out.println(inputLine);
+
+                    String response = handler.processInput();
+                    out.println(response);
+                    //out.println(inputLine);
                 }
 
                 in.close();
