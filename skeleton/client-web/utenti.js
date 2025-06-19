@@ -1,6 +1,3 @@
-// Prefisso per l'API endpoint.
-const API_URI = "http://localhost:8080";
-
 // Funzione di utilità utile per stampare errori sulla console e come alert.
 function onError(msg, error) {
     const out = `${msg}: ${error}`;
@@ -24,9 +21,9 @@ async function getUtenti() {
     } 
 }
 
-// Effettua la chiamata GET "/utenti/{id}" e restituisce l'utente dal JSON.
+// Effettua la chiamata GET "/utenti/{cf}" e restituisce l'utente dal JSON.
 async function getUtente() {
-    const endpoint = `${API_URI}/utenti/${id}`;
+    const endpoint = `${API_URI}/utenti/${cf}`;
 
     try {
         let response = await fetch(endpoint);
@@ -50,7 +47,7 @@ async function postUtente(utente) {
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify(keyboard)
+            body: JSON.stringify(utente)
           });
     
           if (!response.ok)

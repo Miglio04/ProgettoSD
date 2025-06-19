@@ -8,12 +8,14 @@
         <h2 id="h2-text"></h2>
         <p><a href="index.html">Log out</a></p>
 
+        <hr/>
+
         <h3>Dettagli Profilo</h3>
 
         <ul>
             <li><b>CF: </b><span id="text-CF"></span></li>
             <li><b>Nome: </b><span id="text-nome"></span></li>
-            <li><b>Cognome: </b><span id="text-congnome"></span></li>
+            <li><b>Cognome: </b><span id="text-cognome"></span></li>
             <li><b>Email: </b><span id="text-email"></span></li>
         </ul>
 
@@ -25,7 +27,7 @@
             <li><b>Usato e consumato: </b><span id="text-bc"></span></li>
         </ul>
 
-        <p><a href="buoni.html">Vai ai buoni</a></p>
+        <input id="input-list" type="button" value="Vai alla lista dei buoni">
 
         <h3>Crea buono</h3>
 
@@ -37,27 +39,52 @@
             </p>
 
             <p>
+                <label for="tipo">Tipo:</label>
+                    <br>
+                <select id="input-select">
+                    <option disabled selected value>(seleziona una)</option>
+                    <option value="cinema">cinema</option>
+                    <option value="musica">musica</option>
+                    <option value="concerti">concerti</option>
+                    <option value="eventi_culturali">eventi culturali</option>
+                    <option value="libri">libri</option>
+                    <option value="musei">musei</option>
+                    <option value="strumenti_musicali">strumenti musicali</option>
+                    <option value="teatro">teatro</option>
+                    <option value="danza">danza</option>
+            </select>
+            </p>
+
+            <p>
                 <input type="submit" value="Crea"/>
             </p>
         </form>
 
+        <p id="text-buono"></p>
+
+        <script src="config.js"></script>
         <script src="utenti.js"></script>
         <script src="buoni.js"></script>
 
         <script>
             const params = new URLSearchParams(document.location.search);
-            const CF = params.get("CF");
+            const cf = params.get("cf");
 
             window.onload = init();
 
-            async function loadUtente(CF) {
-                document.getElementById("title-text").innerText = `Home - Utente ${CF}`;
-                document.getElementById("h2-text").innerText = `Profilo Utente ${CF}`;
+            async function loadUtente(cf) {
+                //const cf = "TEST";
+                document.getElementById("title-text").innerText = `Home - Utente ${cf}`;
+                document.getElementById("h2-text").innerText = `Profilo Utente ${cf}`;
 
-                let user = await getUtente(CF);
+                let user = await getUtente(cf)
+                /*const user = {"cf": "TEST", 
+                    "nome": "test", 
+                    "cognome": "test2",
+                    "email": "email@test.it"};*/
 
-                document.getElementById("text-CF").innerText = user["id"];
-                document.getElementById("text-nome").innerText = user["name"];
+                document.getElementById("text-cf").innerText = user["cf"];
+                document.getElementById("text-nome").innerText = user["nome"];
                 document.getElementById("text-cognome").innerText = user["cognome"];
                 document.getElementById("text-email").innerText = user["email"];
 
@@ -66,16 +93,37 @@
                 document.getElementById("text-bc").innerText = user["bc"];
 
                 //document.getElementById("input-importo").setAttribute('max', user["contributo"])
+
+                let tasto = document.getElementById("input-list");
+                //console.log(tasto);
+                tasto.addEventListener("click", () => {
+                    window.location.href = `buoni.html?cf=${cf}`
+                });
             }
 
-            //altre funzioni
+            async function createBuono(cf, event) {
+                event.preventDefault();
+
+                const importo = document.getElementById("input-importo").value;
+                const tipo = document.getElementById("input-select").value;
+                document.getElementById("input-importo").value="";
+                document.getElementById("input-select").value="";
+
+                let buono = {
+                    importo: importo,
+                    tipo: tipo
+                }
+
+                const buonoId = await postBuono(cf, buono);
+
+                document.getElementById("text-buono").innerText = `Creato Buono #${buonoId}!`;
+            }
 
             async function init() {
-                await loadUtente(CF);
+                await loadUtente();
 
-                // Aggiunge l'event handler per la creazione di un nuovo commento.
                 let form = document.getElementById("input-form");
-                form.addEventListener("submit", (event) => createBuono(CF, event));
+                form.addEventListener("submit", (event) => createBuono(cf, event));
             }
 
         </script>
