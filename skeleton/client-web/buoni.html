@@ -5,7 +5,7 @@
     
     <body data-server-no-reload>
         <h2 id="h2-text"></h2>
-        <input id="profile-button" type="button">
+        <input id="profile-button" type="button" value="Torna al profilo">
 
         <hr/>
 
@@ -34,9 +34,14 @@
 
             window.onload = init();
 
-            async function loadBuoni() {
+            async function loadBuoni(cf) {
                 document.getElementById("title-text").innerText = `Lista buoni - ${cf}`;
                 document.getElementById("h2-text").innerText = `Lista buoni di ${cf}`;
+
+                let tasto = document.getElementById("profile-button");
+                tasto.addEventListener("click", () => {
+                    window.location.href = `utente.html?cf=${cf}`
+                });
 
                 //continua
             }
@@ -46,6 +51,7 @@
 
                 let tbody = document.getElementById("table-body");
                 let row = tbody.insertRow();
+                row.setAttribute("id", `buono-${id}`);
 
                 row.insertCell().innerText = id;
                 row.insertCell().innerText = buono["importo"];
@@ -55,12 +61,12 @@
                 row.insertCell().innerText = buono["data_consumo"];
                 let action = row.insertCell();
 
-                if(buono["stato"] = "attivo") {
+                if(buono["stato"] == "attivo") {
                     let tasto = document.createElement("button");
                     tasto.type = "button";
                     tasto.innerText = "Rimuovi";
                     tasto.addEventListener("click", () => removeBuono(id));
-                    actions.appendChild(tasto);
+                    action.appendChild(tasto);
                 }
 
                 let tasto = document.createElement("button");
@@ -73,12 +79,16 @@
             }
 
             async function removeBuono(id) {
-                //da fare
+                await deleteBuono(id);
+
+                // try catch?
+                document.getElementById(`buono-${id}`).remove();
             }
 
             async function init() {
-                await loadBuoni(CF);
+                await loadBuoni(cf);
 
+                //serve altro?
             }
 
         </script>

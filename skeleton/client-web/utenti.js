@@ -22,7 +22,7 @@ async function getUtenti() {
 }
 
 // Effettua la chiamata GET "/utenti/{cf}" e restituisce l'utente dal JSON.
-async function getUtente() {
+async function getUtente(cf) {
     const endpoint = `${API_URI}/utenti/${cf}`;
 
     try {
@@ -37,7 +37,7 @@ async function getUtente() {
     }  
 }
 
-// Effettua la chiamata POST "/utenti" e restituisce l'ID dell'utente creato(CF?).
+// Effettua la chiamata POST "/utenti".
 async function postUtente(utente) {
     const endpoint = `${API_URI}/utenti`;
 
