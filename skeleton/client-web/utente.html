@@ -6,14 +6,14 @@
     <body data-server-no-reload>
         <p><img src="cartacultura.jpg" width="75" height="75" border="0" align="left"></p>
         <h2 id="h2-text"></h2>
-        <p><a href="index.html">Log out</a></p>
+        <input id="logout-button" type="button" value="Log Out" onclick="window.location.href='index.html'">
 
         <hr/>
 
         <h3>Dettagli Profilo</h3>
 
         <ul>
-            <li><b>CF: </b><span id="text-CF"></span></li>
+            <li><b>CF: </b><span id="text-cf"></span></li>
             <li><b>Nome: </b><span id="text-nome"></span></li>
             <li><b>Cognome: </b><span id="text-cognome"></span></li>
             <li><b>Email: </b><span id="text-email"></span></li>
@@ -31,7 +31,7 @@
 
         <h3>Crea buono</h3>
 
-        <form id="input-form" action="/keyboards" method="POST">
+        <form id="input-form">
             <p>
                 <label for="importo">Importo:</label>
                     <br>
@@ -41,7 +41,7 @@
             <p>
                 <label for="tipo">Tipo:</label>
                     <br>
-                <select id="input-select">
+                <select id="input-select" required>
                     <option disabled selected value>(seleziona una)</option>
                     <option value="cinema">cinema</option>
                     <option value="musica">musica</option>
@@ -73,15 +73,11 @@
             window.onload = init();
 
             async function loadUtente(cf) {
-                //const cf = "TEST";
+
                 document.getElementById("title-text").innerText = `Home - Utente ${cf}`;
                 document.getElementById("h2-text").innerText = `Profilo Utente ${cf}`;
 
                 let user = await getUtente(cf)
-                /*const user = {"cf": "TEST", 
-                    "nome": "test", 
-                    "cognome": "test2",
-                    "email": "email@test.it"};*/
 
                 document.getElementById("text-cf").innerText = user["cf"];
                 document.getElementById("text-nome").innerText = user["nome"];
@@ -92,10 +88,9 @@
                 document.getElementById("text-bnc").innerText = user["bnc"];
                 document.getElementById("text-bc").innerText = user["bc"];
 
-                //document.getElementById("input-importo").setAttribute('max', user["contributo"])
+                document.getElementById("input-importo").setAttribute('max', user["contributo"])
 
                 let tasto = document.getElementById("input-list");
-                //console.log(tasto);
                 tasto.addEventListener("click", () => {
                     window.location.href = `buoni.html?cf=${cf}`
                 });
@@ -113,14 +108,19 @@
                     importo: importo,
                     tipo: tipo
                 }
-
-                const buonoId = await postBuono(cf, buono);
-
-                document.getElementById("text-buono").innerText = `Creato Buono #${buonoId}!`;
+                
+                try {
+                    const buonoId = await postBuono(cf, buono);
+                    alert(`Creato Buono #${buonoId}!`);
+                } catch (error) {
+                    //forse non serve perchè alert nel file js
+                    alert(`Errore nella creazione del buono: ${error.message}`);
+                }
+                //document.getElementById("text-buono").innerText = `Creato Buono #${buonoId}!`;
             }
 
             async function init() {
-                await loadUtente();
+                await loadUtente(cf);
 
                 let form = document.getElementById("input-form");
                 form.addEventListener("submit", (event) => createBuono(cf, event));
