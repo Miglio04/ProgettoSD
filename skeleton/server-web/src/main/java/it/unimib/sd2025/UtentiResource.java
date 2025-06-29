@@ -32,32 +32,18 @@ public class UtentiResource {
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
                 
-            if(!checkUtente(u)){
-                System.out.println(u);
+            if(!checkUtente(u))
                 return Response.status(Response.Status.BAD_REQUEST).build();
-            }
-
-            // TODO: invece di controllare manualmente, il DB dovrebbe darmi errore se provo a inserire chiavi che già esistono
-            /*List<String> utenti = CFUtenti();
-            if(utenti.contains(u.getCF()))
-                return Response.status(Response.Status.BAD_REQUEST).build();
-                */
                 
             // inserisci l'utente nel DB
-            out.println("POST utente-" + u.getCodiceFiscale() + " " + jsonb.toJson(u));
-            String ackPost = in.readLine();
-            if(ackPost.equals("Key already exists")){
-                System.out.println("Utente già esistente: " + u.getCodiceFiscale());
+            if(!insertUtente(u)){
                 return Response.status(Response.Status.BAD_REQUEST).build();
             }
 
             // inserisci la lista dei buoni dell'utente nel DB(vuota)
             List buoni = new ArrayList<Integer>();
-            out.println("POST buoni-" + u.getCodiceFiscale() + " " + jsonb.toJson(buoni));
-            String ackBuoni = in.readLine();
-            if(ackBuoni.equals("Key already exists")){;
+            if(!BuoniResource.insertListaBuoni(buoni, u.getCodiceFiscale()))
                 return Response.status(Response.Status.BAD_REQUEST).build();
-            }
 
             // crea la disponibilità
             synchronized(BuoniResource.disponibilita){
@@ -75,7 +61,7 @@ public class UtentiResource {
     }
 
     // controlla che l'utente sia valido
-    private boolean checkUtente(Utente u){
+    protected static boolean checkUtente(Utente u){
         if(u.getCodiceFiscale() == null)
             return false;
         if(u.getNome() == null){
@@ -93,6 +79,77 @@ public class UtentiResource {
         if(u.getSaldoConvertitoInBuoni() < 0)
             return false;
         return true;
+    }
+
+    // ottiene l'utente dal DB
+    protected static Utente retrieveUtente(String cf){
+        try (Socket socket = new Socket(host, port);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            out.println("GET utente-" + cf);
+            String response = in.readLine();
+            if(response == null || response.equals("Invalid command. Usage: get <key>")){
+                return null;
+            }
+            Utente u = jsonb.fromJson(response, Utente.class);
+            return u;
+        } catch(Exception e){
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    // inserisce un nuovo utente nel DB
+    protected static boolean insertUtente(Utente u){
+        try (Socket socket = new Socket(host, port);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(u.getCodiceFiscale() == null)
+                return false;
+            out.println("POST utente-" + u.getCodiceFiscale() + " " + jsonb.toJson(u));
+            String postAck = in.readLine();
+            return postAck.equals("Value added successfully.");
+            }catch(Exception e){
+                e.printStackTrace();
+            }
+        return false;
+    }
+
+    // modifica un utente presente nel DB
+    protected static boolean updateUtente(Utente u){
+        try (Socket socket = new Socket(host, port);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            
+            // controlla che l'utente sia presente nel DB
+            if(u.getCodiceFiscale() == null)
+                return false;
+            Utente old = retrieveUtente(u.getCodiceFiscale());
+            if(old == null)
+                return false;
+
+            // aggiorna l'utente nel DB
+            out.println("PUT utente-" + u.getCodiceFiscale() + " " + jsonb.toJson(u));
+            String putAck = in.readLine();
+            return putAck.equals("Value modified successfully.");
+            }catch(Exception e){
+                e.printStackTrace();
+            }
+            return false;
+    }
+
+    // elimina un utente dal DB
+    protected static boolean deleteUtente(String cf){
+        try (Socket socket = new Socket(host, port);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            out.println("DELETE utente-" + cf);
+            String deleteAck = in.readLine();
+            return deleteAck.equals("Key not found");
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        return false;
     }
 
     // restituisce i codici fiscali di tutti gli utenti nel DB

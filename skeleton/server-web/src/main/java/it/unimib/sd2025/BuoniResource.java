@@ -12,6 +12,7 @@ import java.util.List;
 
 import jakarta.json.Json;
 import jakarta.json.JsonBuilderFactory;
+import jakarta.json.JsonObject;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import jakarta.ws.rs.Consumes;
@@ -36,28 +37,32 @@ public class BuoniResource{
 
     private final String host = "localhost";
     private final int port = 3030;
-    Jsonb jsonb = JsonbBuilder.create();
+    private static final Jsonb jsonb = JsonbBuilder.create();
 
     // creazione nuovo buono
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response postBuono(@PathParam("cf") String cf, Buono buono){
+    public Response postBuono(@PathParam("cf") String cf, JsonObject json){
         try (Socket socket = new Socket(host, port);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-
+            Buono buono = new Buono();
             buono.setIsConsumato(false);
             buono.setDataCreazione(LocalDate.now());
             buono.setDataConsumo(null);
             buono.setCFProprietario(cf);
+            if(!buono.setImporto(json.getJsonNumber("importo").doubleValue()))
+                return Response.status(Response.Status.BAD_REQUEST).build();
+            if(!buono.setTipo(json.getString("tipo"))){
+                return Response.status(Response.Status.BAD_REQUEST).build();
+            }
             if(!buono.setTipo(buono.getTipo())){
                 System.out.println("Tipo non valido");
                 return Response.status(Response.Status.BAD_REQUEST).build();
             }
 
-            out.println("GET utente-" + cf);
-            String utenteJson = in.readLine();
-            if(utenteJson.equals("null")){
+            Utente u = UtentiResource.retrieveUtente(cf);
+            if(u == null){
                 System.out.println("Utente non trovato");
                 return Response.status(Response.Status.NOT_FOUND).build();
             }
@@ -76,32 +81,20 @@ public class BuoniResource{
             }
 
             // aggiorno utente nel DB
-            Utente u = jsonb.fromJson(utenteJson, Utente.class);
             u.setSaldoDisponibile(u.getSaldoDisponibile() - buono.getImporto());
             u.setSaldoConvertitoInBuoni(u.getSaldoConvertitoInBuoni() + buono.getImporto());
-            out.println("PUT utente-" + cf + " " + jsonb.toJson(u));
-            String okPostUtente = in.readLine();
-            if(!okPostUtente.equals("Value modified successfully.")){
+            if(!UtentiResource.updateUtente(u)){
                 return Response.status(Response.Status.BAD_REQUEST).build();
             }
 
-            // inserisco il buono nel DB e nella lista dei buoni 
-            out.println("POST buono-" + buono.getId() + " " + jsonb.toJson(buono));
-            String okPost = in.readLine();
-            if(!okPost.equals("Value added successfully.")){
+            // inserisco il buono nel DB e nella lista dei buoni
+            if(!insertBuono(buono))
                 return Response.status(Response.Status.BAD_REQUEST).build();
-            }
-            out.println("GET buoni-" + cf);
-            String buoniJson = in.readLine();
-            if(buoniJson.equals("Invalid command. Usage: get <key>")){
-                return Response.status(Response.Status.BAD_REQUEST).build();
-            }
-            List<Integer> list = jsonb.fromJson(buoniJson, new ArrayList<Integer>(){}.getClass().getGenericSuperclass());
-            list.add(buono.getId());
-            out.println("PUT buoni-" + cf + " " + jsonb.toJson(list));
-            String okPostBuoni = in.readLine();
-            System.out.println("okPostBuoni: " + okPostBuoni);
-            if(!okPostBuoni.equals("Value modified successfully.")){
+            List<Buono> listaBuoni = retrieveListaBuoni(cf);
+            if(listaBuoni == null)
+                listaBuoni = new ArrayList<>();
+            listaBuoni.add(buono);
+            if(!updateListaBuoni(listaBuoni, cf)){
                 return Response.status(Response.Status.BAD_REQUEST).build();
             }
 
@@ -116,6 +109,7 @@ public class BuoniResource{
     }
 
     // TODO: PUT utenti/{cf}/buoni/{idBuono}
+    /*
     @PUT
     @Path("{idBuono}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -123,7 +117,103 @@ public class BuoniResource{
     public Response putBuono(@PathParam("cf") String cf, @PathParam("idBuono") int idBuono){
         return Response.status(Response.Status.BAD_REQUEST).build();
     }
+*/
+    // TODO: PUT utenti/{cf}/buoni/{idBuono}
 
+    @PUT
+    @Path("{idBuono}/consuma")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response consumaBuono(@PathParam("cf") String cf, @PathParam("idBuono") int idBuono){
+        try (Socket socket = new Socket(host, port);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+                
+                // prendo il buono dal DB
+                Buono b = retrieveBuono(cf, idBuono);
+                if(b == null){
+                    System.out.println("Buono non trovato");
+                    return Response.status(Response.Status.NOT_FOUND).build();
+                }
+
+                // verifico la validità del buono
+                if(b.getIsConsumato())
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                if(!b.getCFProprietario().equals(cf))
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+
+                // consumo il buono
+                b.setIsConsumato(true);
+                b.setDataConsumo(LocalDate.now());
+
+                // aggiorno il buono nel DB
+                if(!updateBuono(b)){
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                }
+
+                // aggiorno la disponibilità dell'utente
+                Utente u = UtentiResource.retrieveUtente(cf);
+                if(u == null){
+                    System.out.println("Utente non trovato");
+                    return Response.status(Response.Status.NOT_FOUND).build();
+                }
+                u.setSaldoConvertitoInBuoni(u.getSaldoConvertitoInBuoni() - b.getImporto());
+                u.setSaldoUtilizzato(u.getSaldoUtilizzato() + b.getImporto());
+                if(!UtentiResource.updateUtente(u))
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                System.out.println("Buono consumato con successo");
+                return Response.ok(b).build();
+            }catch(Exception e){
+                e.printStackTrace();
+            }
+        System.out.println("Errore durante il consumo del buono");
+        return Response.status(Response.Status.BAD_REQUEST).build();
+    }
+
+    @PUT
+    @Path("{idBuono}/cambiaTipo")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response cambiaTipoBuono(@PathParam("cf") String cf, @PathParam("idBuono") int idBuono, JsonObject json){
+        try (Socket socket = new Socket(host, port);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+                
+                // prendo il buono dal DB
+                Buono b = retrieveBuono(cf, idBuono);
+                if(b == null){
+                    System.out.println("Buono non trovato");
+                    return Response.status(Response.Status.NOT_FOUND).build();
+                }
+
+                // verifico la validità del buono
+                if(b.getIsConsumato())
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                if(!b.getCFProprietario().equals(cf))
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+
+                // cambio il tipo del buono
+                String nuovoTipo = json.getString("tipo");
+                if(!b.setTipo(nuovoTipo)){
+                    System.out.println("Tipo non valido");
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                }
+
+                // aggiorno il buono nel DB
+                if(!updateBuono(b)){
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                }
+
+                System.out.println("Tipo del buono cambiato con successo");
+                return Response.ok(b).build();
+            }catch(Exception e){
+                e.printStackTrace();
+            }
+        System.out.println("Errore durante il cambio del tipo del buono");
+        return Response.status(Response.Status.BAD_REQUEST).build();
+    }
+
+    
     @DELETE
     @Path("{idBuono}")
     public Response deleteBuono(@PathParam("cf") String cf, @PathParam("idBuono") int idBuono){
@@ -132,57 +222,42 @@ public class BuoniResource{
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
                 
                 // prendo il buono dal DB
-                out.println("GET buono-" + idBuono);
-                String buonoJson = in.readLine();
-                if(buonoJson.equals("null")){
+                Buono b = retrieveBuono(cf, idBuono);
+                if(b == null){
+                    System.out.println("Buono non trovato");
                     return Response.status(Response.Status.NOT_FOUND).build();
                 }
-                Buono b = jsonb.fromJson(buonoJson, Buono.class);
 
                 // prendo la lista dei buoni dell'utente
-                out.println("GET buoni-" + cf);
-                String buoniListJson = in.readLine();
-                if(buoniListJson.equals("null")){
-                    return Response.status(Response.Status.BAD_REQUEST).build();
+                List<Buono> listaBuoni = retrieveListaBuoni(cf);
+                if(listaBuoni == null){
+                    System.out.println("Lista buoni non trovata");
+                    return Response.status(Response.Status.NOT_FOUND).build();
                 }
-                ArrayList<Integer> buoni = jsonb.fromJson(buoniListJson, new ArrayList<Integer>(){}.getClass().getGenericSuperclass());
                 
-                // verifico la validità del buono
+                // verifico la validità del buono e lo rimuovo dalla lista
                 if(b.getIsConsumato())
                     return Response.status(Response.Status.BAD_REQUEST).build();
                 if(!b.getCFProprietario().equals(cf))
                     return Response.status(Response.Status.BAD_REQUEST).build();
-                buoni.remove(buoni.indexOf(idBuono));
+                listaBuoni.remove(b);
+                if(!updateListaBuoni(listaBuoni, cf)){
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                }
 
                 // aggiorno il saldo dell'utente
-                out.println("GET utente-" + cf);
-                String utenteJson = in.readLine();
-                if(utenteJson.equals("null")){
+                Utente u = UtentiResource.retrieveUtente(cf);
+                if(u == null){
                     System.out.println("Utente non trovato");
                     return Response.status(Response.Status.NOT_FOUND).build();
                 }
-                Utente u = jsonb.fromJson(utenteJson, Utente.class);
                 u.setSaldoDisponibile(u.getSaldoDisponibile() + b.getImporto());
                 u.setSaldoConvertitoInBuoni(u.getSaldoConvertitoInBuoni() - b.getImporto());
-
-                // aggiorno l'utente nel DB
-                out.println("PUT utente-" + cf + " " + jsonb.toJson(u));
-                String okPostUtente = in.readLine();
-                if(!okPostUtente.equals("Value modified successfully.")){
-                    return Response.status(Response.Status.BAD_REQUEST).build();
-                }
-
-                // aggiorno la lista di buoni dell'utente
-                out.println("PUT buoni-" + cf + " " + jsonb.toJson(buoni));
-                String okPostBuoni = in.readLine();
-                if(!okPostBuoni.equals("Value modified successfully.")){
-                    return Response.status(Response.Status.BAD_REQUEST).build();
-                }
+                if(!UtentiResource.updateUtente(u))
+                    return Response.status(Response.Status.BAD_REQUEST).build();                
 
                 // cancello il buono dal DB
-                out.println("DELETE buono-" + idBuono);
-                String okDelete = in.readLine();
-                if(!okDelete.equals("Value deleted successfully.")){
+                if(!deleteBuono(b.getId())){
                     return Response.status(Response.Status.BAD_REQUEST).build();
                 }
 
@@ -207,19 +282,13 @@ public class BuoniResource{
         try (Socket socket = new Socket(host, port);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-                // prendo il buono dal DB
-                out.println("GET buono-" + idBuono);
-                String buonoJson = in.readLine();
-
-                // se il buono non esiste, ritorno 404
-                if(buonoJson.equals("null")){
+                Buono buono = retrieveBuono(cf, idBuono);
+                if(buono == null){
                     return Response.status(Response.Status.NOT_FOUND).build();
                 }
 
-                Buono buono = jsonb.fromJson(buonoJson, Buono.class);
                 if(buono.getCFProprietario().equals(cf)){
-                    System.out.println("Buono " + idBuono + "restituito al client");
-                    return Response.ok(buonoJson).build();
+                    return Response.ok(buono).build();
                 }
                 return Response.status(Response.Status.NOT_FOUND).build();
             }catch(Exception e){
@@ -228,5 +297,158 @@ public class BuoniResource{
         return Response.status(Response.Status.BAD_REQUEST).build();
     }
 
+    // inserisce una nuova lista dei buoni nel DB
+    protected static boolean insertListaBuoni(List<Buono> lista, String cf){
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(lista == null || cf == null)
+                return false;
+            ArrayList<Integer> ids = new ArrayList<>();
+            for(Buono b : lista){
+                ids.add(b.getId());
+            }
+            out.println("POST buoni-" + cf + " " + jsonb.toJson(ids));
+            String response = in.readLine();
+            return response.equals("Value added successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // recupera la lista dei buoni dal DB
+    protected static List<Buono> retrieveListaBuoni(String cfUtente){
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(cfUtente == null)
+                return null;
+            out.println("GET buoni-" + cfUtente);
+            String response = in.readLine();
+            if(response.equals("Invalid command. Usage: get <key>") || response.equals("null")){
+                return null;
+            }
+            List<Integer> ids = jsonb.fromJson(response, new ArrayList<Integer>(){}.getClass().getGenericSuperclass());
+            List<Buono> listaBuoni = new ArrayList<>();
+            for(Integer id : ids){
+                Buono buono = retrieveBuono(cfUtente, id);
+                if(buono != null)
+                    listaBuoni.add(buono);
+            }
+            return listaBuoni;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+    
+    // aggiorna la lista dei buoni nel DB
+    protected static boolean updateListaBuoni(List<Buono> lista, String cfUtente){
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(lista == null || cfUtente == null)
+                return false;
+            ArrayList<Integer> ids = new ArrayList<>();
+            for(Buono b : lista){
+                ids.add(b.getId());
+            }
+            out.println("PUT buoni-" + cfUtente + " " + jsonb.toJson(ids));
+            String response = in.readLine();
+            return response.equals("Value modified successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // cancella la lista dei buoni dal DB
+    protected static boolean deleteListaBuoni(String cfUtente){
+
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(cfUtente == null)
+                return false;
+            out.println("DELETE buoni-" + cfUtente);
+            String response = in.readLine();
+            return response.equals("Value deleted successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // inserisce un nuovo buono nel DB
+    protected static boolean insertBuono(Buono b){
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(b == null)
+                return false;
+            out.println("POST buono-" + b.getId() + " " + jsonb.toJson(b));
+            String response = in.readLine();
+            return response.equals("Value added successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // recupera un buono dal DB
+    protected static Buono retrieveBuono(String CF, int idBuono){
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(CF == null)
+                return null;
+            out.println("GET buono-" + idBuono);
+            String response = in.readLine();
+            if(response.equals("Invalid command. Usage: get <key>") || response.equals("null")){
+                return null;
+            }
+            Buono b = jsonb.fromJson(response, Buono.class);
+            if(b.getCFProprietario() == null || !b.getCFProprietario().equals(CF)){
+                System.out.println("Buono non trovato o non appartiene all'utente");
+                return null;
+            }
+            return b;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // aggiorna un buono esistente nel DB
+    protected static boolean updateBuono(Buono b){
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(b == null)
+                return false;
+            out.println("PUT buono-" + b.getId() + " " + jsonb.toJson(b));
+            String response = in.readLine();
+            return response.equals("Value modified successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    protected static boolean deleteBuono(int idBuono){
+        try (Socket socket = new Socket("localhost", 3030);
+             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            if(idBuono < 0)
+                return false;
+            out.println("DELETE buono-" + idBuono);
+            String response = in.readLine();
+            return response.equals("Value deleted successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
 }

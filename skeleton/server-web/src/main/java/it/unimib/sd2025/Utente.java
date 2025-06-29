@@ -8,16 +8,6 @@ public class Utente{
     private double saldoDisponibile;
     private double saldoUtilizzato;
     private double saldoConvertitoInBuoni;
-    /*
-    public Utente(String CF, String nome, String cognome, String email, double saldoDisponibile, double saldoUtilizzato, double saldoConvertitoInBuoni){
-        this.codiceFiscale = CF;
-        this.nome = nome;
-        this.cognome = cognome;
-        this.email = email;
-        this.saldoDisponibile = saldoDisponibile;
-        this.saldoUtilizzato = saldoUtilizzato;
-        this.saldoConvertitoInBuoni = saldoConvertitoInBuoni;
-    }*/ 
 
     public Utente(){}
 
