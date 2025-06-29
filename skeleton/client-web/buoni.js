@@ -39,7 +39,7 @@ async function getBuono(cf, id) {
 
 // Effettua la chiamata POST "/utenti/{cf}/buoni" e restituisce l'ID del buono creato.
 async function postBuono(cf, buono) {
-    const endpoint = `${API_URI}/utenti/${cf}`;
+    const endpoint = `${API_URI}/utenti/${cf}/buoni`;
 
     try {
         const response = await fetch(endpoint, {

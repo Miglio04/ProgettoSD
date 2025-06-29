@@ -1,10 +1,90 @@
 <!DOCTYPE html>
     <head>
-        <title>Admin</title>
+        <title>Admin View</title>
     </head>
     
     <body data-server-no-reload>
-        <!-- decidere con elia -->
+        <h2>Stato Globale del Sistema</h2>
 
+        <table border="1">
+        <thead>
+            <tr>
+            <th>CF</th>
+            <th>Nome</th>
+            <th>Cognome</th>
+            <th>Email</th>
+            <th>Disponibile</th>
+            <th>Usato ma non consumato</th>
+            <th>Usato e consumato</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+
+        </tbody>
+        </table>
+
+        <ul>
+            <li><b>Numero utenti: </b><span id="text-num"></span></li>
+            <li><b>Somma dei contributi disponibile: </b><span id="text-sum"></span></li>
+            <li><b>Somma dei contributi usata non consumata: </b><span id="text-sumnc"></span></li>
+            <li><b>Somma dei contributi usata consumata: </b><span id="text-sumc"></span></li>
+            <li><b>Numero buoni generati non consumati: </b><span id="text-numb"></span></li>
+            <li><b>Numero buoni generati consumati: </b><span id="text-numbc"></span></li>
+        </ul>
+
+        <script src="config.js"></script>
+        <script src="utenti.js"></script>
+
+        <script>
+            window.onload = init();
+
+            async function loadDati() {
+                let utenti = await getUtenti();
+
+                /*for (let id in keyboards) {
+                addKeyboard(keyboards[id]);
+                }   for da capire se farlo su oggetto o su lista   
+                */
+                let dati = await getDati();
+                document.getElementById("text-num").innerText = dati["num"];
+                document.getElementById("text-sum").innerText = dati["sum"];
+                document.getElementById("text-sumnc").innerText = dati["sumnc"];
+                document.getElementById("text-sumc").innerText = dati["sumc"];
+                document.getElementById("text-numb").innerText = dati["numb"];
+                document.getElementById("text-numbc").innerText = dati["numbc"];
+
+            }
+
+            async function addUtente(utente) {
+                let cf = utente["cf"];
+
+                let tbody = document.getElementById("table-body");
+                let row = tbody.insertRow();
+
+                // Aggiungo tutte le colonne.
+                row.insertCell().innerText = cf;
+                row.insertCell().innerText = utente["nome"];
+                row.insertCell().innerText = utente["cognome"];
+                row.insertCell().innerText = utente["email"];
+                row.insertCell().innerText = utente["contributo"];
+                row.insertCell().innerText = utente["bnc"];
+                row.insertCell().innerText = utente["bc"];
+                let action = row.insertCell();
+
+                let tasto = document.createElement("button");
+                tasto.type = "button";
+                tasto.innerText = "Dettagli";
+                tasto.addEventListener("click", () => {
+                window.location.href = `utente.html?id=${cf}`
+                });
+                action.appendChild(tasto);
+            }
+
+            async function init() {
+                await loadDati();
+
+                //continua?
+            }
+        </script>
     </body>
 </html>

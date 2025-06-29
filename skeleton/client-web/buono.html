@@ -60,6 +60,7 @@
 
                 let buono = await getbuono(cf, id);
 
+                //aggiungere if per stato: true o false
                 document.getElementById("text-importo").innerText = buono["importo"];
                 document.getElementById("text-tipo").innerText = buono["tipo"];
                 document.getElementById("text-stato").innerText = buono["stato"];
@@ -110,7 +111,7 @@
             async function removeBuono() {
                 await deleteBuono(cf, id);
                 // try catch?
-                window.location.href = `buono.html?cf=${cf}`;
+                window.location.href = `buoni.html?cf=${cf}`;
             }
 
             async function init() {

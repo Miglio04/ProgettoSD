@@ -51,7 +51,7 @@
         <p>
           <label for="email">Email:</label>
             <br>
-          <input type="email" id="input-email" name="email" value="" placeholder="email@domain.com" required>
+          <input type="email" id="input-email" name="email" value="" placeholder="email@example.com" required>
         </p>
 
         <p>
@@ -94,7 +94,7 @@
         const cf = document.getElementById("login-cf").value;
         document.getElementById("login-cf").value=""; 
 
-        try {
+        try { //server?
         let res = await getUtente(cf);
         
         if (res) {
