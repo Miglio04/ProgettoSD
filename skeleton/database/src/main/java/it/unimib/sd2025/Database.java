@@ -65,7 +65,7 @@ public final class Database {
     public String getValue(String key) {
         validateKey(key);
         if (!this.data.containsKey(key)) {
-            throw new IllegalArgumentException("Key does not exist in the database");
+            return null;
         }
         return this.data.get(key);
     }
