@@ -45,7 +45,7 @@ public final class Database {
      * Checks the validity of the name.
      * @param name the new name of the database
      */
-    public void setName(String name) {
+    public synchronized void setName(String name) {
         validateName(name);
         this.name = name;
     }
@@ -76,7 +76,7 @@ public final class Database {
      * @param key the key for which the value is to be set
      * @param value the value to be set for the key
      */
-    public void setValue(String key, String value) {
+    public synchronized void setValue(String key, String value) {
         validateKey(key);
         validateValue(value);
         if (this.data.containsKey(key)) {
@@ -91,7 +91,7 @@ public final class Database {
      * @param key the key whose value is to be modified
      * @param value the new value to be set for the key
      */
-    public void modifyValue(String key, String value) {
+    public synchronized void modifyValue(String key, String value) {
         validateKey(key);
         validateValue(value);
         if (!this.data.containsKey(key)) {
@@ -105,26 +105,9 @@ public final class Database {
      * Checks the validity of the key.
      * @param key the key whose value is to be removed
      */
-    public void removeValue(String key) {
+    public synchronized void removeValue(String key) {
         validateKey(key);
         this.data.remove(key);
-    }
-
-    /**
-     * Removes all the data from the database and replaces it with the provided data.
-     * Checks the validity of the provided data.
-     * @param data the key to be removed
-     */
-    public void setAllData(ConcurrentHashMap<String, String> data) {
-        if(data == null) {
-            throw new IllegalArgumentException("Data cannot be null");
-        }
-        for (String key : data.keySet()) {
-            validateKey(key);
-            validateValue(data.get(key));
-        }
-        this.data.clear();
-        this.data.putAll(data);
     }
 
     /**
