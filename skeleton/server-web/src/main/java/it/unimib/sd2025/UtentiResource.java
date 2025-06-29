@@ -7,6 +7,7 @@ import java.net.Socket;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
@@ -24,6 +25,18 @@ public class UtentiResource {
     private static final String host = "localhost";
     private static final int port = 3030;
     private static final Jsonb jsonb = JsonbBuilder.create();
+
+    protected static final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap();
+
+    static{
+        // inizializza i lock per gli utenti
+        List<String> cfUtenti = CFUtenti();
+        if(cfUtenti != null){
+            for(String cf : cfUtenti){
+                locks.put(cf, new Object());
+            }
+        }
+    }
     
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -31,7 +44,7 @@ public class UtentiResource {
         try (Socket socket = new Socket(host, port);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-                
+            
             if(!checkUtente(u))
                 return Response.status(Response.Status.BAD_REQUEST).build();
                 
@@ -39,6 +52,8 @@ public class UtentiResource {
             if(!insertUtente(u)){
                 return Response.status(Response.Status.BAD_REQUEST).build();
             }
+
+            locks.put(u.getCodiceFiscale(), new Object());
 
             // inserisci la lista dei buoni dell'utente nel DB(vuota)
             List buoni = new ArrayList<Integer>();
@@ -153,8 +168,7 @@ public class UtentiResource {
     }
 
     // restituisce i codici fiscali di tutti gli utenti nel DB
-    // probabilmente da togliere
-    private List<String> CFUtenti(){
+    private static List<String> CFUtenti(){
         try (Socket socket = new Socket(host, port);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
