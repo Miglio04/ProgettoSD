@@ -35,7 +35,6 @@ public class UtentiResource {
             if(!checkUtente(u)){
                 System.out.println(u);
                 return Response.status(Response.Status.BAD_REQUEST).build();
-
             }
 
             // TODO: invece di controllare manualmente, il DB dovrebbe darmi errore se provo a inserire chiavi che già esistono
@@ -44,10 +43,21 @@ public class UtentiResource {
                 return Response.status(Response.Status.BAD_REQUEST).build();
                 */
                 
-            // inserisci l'utente nel DB e la sua lista di buoni(vuota)
+            // inserisci l'utente nel DB
             out.println("POST utente-" + u.getCodiceFiscale() + " " + jsonb.toJson(u));
+            String ackPost = in.readLine();
+            if(ackPost.equals("Key already exists")){
+                System.out.println("Utente già esistente: " + u.getCodiceFiscale());
+                return Response.status(Response.Status.BAD_REQUEST).build();
+            }
+
+            // inserisci la lista dei buoni dell'utente nel DB(vuota)
             List buoni = new ArrayList<Integer>();
             out.println("POST buoni-" + u.getCodiceFiscale() + " " + jsonb.toJson(buoni));
+            String ackBuoni = in.readLine();
+            if(ackBuoni.equals("Key already exists")){;
+                return Response.status(Response.Status.BAD_REQUEST).build();
+            }
 
             // crea la disponibilità
             synchronized(BuoniResource.disponibilita){
@@ -60,7 +70,7 @@ public class UtentiResource {
         catch(Exception e){
             e.printStackTrace();
         }
-        System.out.println("Qualcosa è andato storto");
+        System.out.println("Errore durante la creazione dell'utente: " + u.getCodiceFiscale());
         return Response.status(Response.Status.BAD_REQUEST).build();
     }
 
