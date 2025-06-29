@@ -29,10 +29,11 @@ public class UtenteResource {
         try (Socket socket = new Socket(host, port);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-            out.println("GET " + cf);
-            // TODO: se fallisce la richiesta, restituisci 404
-
+            out.println("GET utente-" + cf);
             String utenteJson = in.readLine();
+            if(utenteJson.equals("null")){
+                return Response.status(Response.Status.NOT_FOUND).build();
+            }
             return Response.ok(utenteJson).build();
         }catch(Exception e){
             e.printStackTrace();
@@ -42,13 +43,14 @@ public class UtenteResource {
     }
 
     // TODO
-    @Path("utenti/{cf}/buoni")
+    @Path("listaBuoni")
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getBuoni(@PathParam("cf") String cf){
         try (Socket socket = new Socket(host, port);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+                System.out.println("Richiesta buoni per CF: " + cf);
                 out.println("GET buoni-" + cf);
                 String buoniJson = in.readLine();
                 //Dubbio: il client vuole solo gli id dei buoni o gli interi oggetti?

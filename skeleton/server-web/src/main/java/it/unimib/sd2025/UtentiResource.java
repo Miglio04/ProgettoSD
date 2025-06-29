@@ -33,7 +33,6 @@ public class UtentiResource {
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
                 
             if(!checkUtente(u)){
-                System.out.println("Errore check utente");
                 System.out.println(u);
                 return Response.status(Response.Status.BAD_REQUEST).build();
 
@@ -46,7 +45,7 @@ public class UtentiResource {
                 */
                 
             // inserisci l'utente nel DB e la sua lista di buoni(vuota)
-            out.println("POST " + u.getCodiceFiscale() + " " + jsonb.toJson(u));
+            out.println("POST utente-" + u.getCodiceFiscale() + " " + jsonb.toJson(u));
             List buoni = new ArrayList<Integer>();
             out.println("POST buoni-" + u.getCodiceFiscale() + " " + jsonb.toJson(buoni));
 

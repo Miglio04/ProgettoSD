@@ -5,13 +5,13 @@ import java.time.LocalDate;
 public class Buono{
     static final String[] tipi = {"cinema", "musica", "concerti", "eventi culturali", "libri", "musei", "strumenti musicali", "teatro", "danza"};
 
-    private int id;
+    private int id = -1;
     private double importo;
     private String tipo;
-    private boolean isConsumato;
-    private LocalDate dataCreazione;
-    private LocalDate dataConsumo;
-    private String CFProprietario;
+    private boolean isConsumato = false;
+    private LocalDate dataCreazione = null;
+    private LocalDate dataConsumo = null;
+    private String CFProprietario = null;
 
     public Buono(){}
     
@@ -40,12 +40,13 @@ public class Buono{
         for(String t : tipi){
             if(t.equals(tipo)){
                 this.tipo = tipo;
+                return true;
             }
         }
         return false;
     }
 
-    public boolean isConsumato(){
+    public boolean getIsConsumato(){
         return isConsumato;
     }
 
