@@ -46,6 +46,9 @@ public class DBHandler {
                 if (tokens.length != 3) {
                     return "Invalid command. Usage: post <key> <value>";
                 }
+                if (database.getValue(key) != null) {
+                    return "Key already exists";
+                }
                 database.setValue(key, value);
                 return "Value added successfully.";
             case "PUT":
