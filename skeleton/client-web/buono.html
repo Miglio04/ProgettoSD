@@ -14,9 +14,9 @@
             <li><b>Data consumo: </b><span id="text-consumo"></span></li>
         </ul>
 
-        <h3>Modifica</h3>
+        <h3 id="modifica-title"></h3>
 
-        <form id="input-form">
+        <form id="modify-form">
             <p>
                 <label for="tipo">Tipo:</label>
                     <br>
@@ -41,8 +41,8 @@
 
         <hr>
 
-        <p><input id="delete-button" type="button" value="Elimina"></p>
-        <p><input id="consuma-button" type="button" value="Consuma"></p>
+        <p id="delete-p"></p>
+        <p id="consuma-p"></p>
 
         <script src="config.js"></script>
         <script src="buoni.js"></script>
@@ -54,37 +54,71 @@
 
             window.onload = init();
 
-            async function loadBuono(id) {
+            async function loadBuono() {
                 document.getElementById("title-text").innerText = `Buono ${id}`;
                 document.getElementById("h2-text").innerText = `Buono ${id}`;
 
-                let buono = await getbuono(id)
+                let buono = await getbuono(cf, id);
 
+                //aggiungere if per stato: true o false
                 document.getElementById("text-importo").innerText = buono["importo"];
                 document.getElementById("text-tipo").innerText = buono["tipo"];
                 document.getElementById("text-stato").innerText = buono["stato"];
                 document.getElementById("text-creazione").innerText = buono["data_creazione"];
                 document.getElementById("text-consumo").innerText = buono["data_consumo"];
 
-                let tasto = document.getElementById("delete-button");
-                tasto.addEventListener("click", () => removeBuono());
+                if(buono["stato"] == "attivo") {
+                    document.getElementById("modifica-title").innerText = "Modifica";
 
-                tasto = document.getElementById("consuma-button");
-                tasta.addEventListener("click", () => ediBuono());
+                    let para = document.getElementById("delete-p");
+
+                    let tasto = document.createElement("button");
+                    tasto.type = "button";
+                    tasto.innerText = "Elimina";
+                    tasto.addEventListener("click", () => removeBuono);
+                    para.appendChild(tasto);
+
+                    para = document.getElementById("consuma-p");
+                    tasto = document.createElement("button");
+                    tasto.type = "button";
+                    tasto.innerText = "Consuma";
+                    tasto.addEventListener("click", () => consumaBuono);
+                    para.appendChild(tasto);
+
+                } else {
+                    document.getElementById("modify-form").hidden = true;
+                }
             }
 
-            async function editBuono() {
+            async function editBuono(event) {
+                event.preventDefault();
+
+                const valore = document.getElementById("input-select").value;
+
+                //controllare se funziona
+                await putBuono(cf, id, "tipo", valore);
+
+                await loadbuono();
                 
             }
 
+            async function consumaBuono() {
+                await putBuono(cf, id, "stato", "consumato");
+
+                await loadBuono();
+            }
+
             async function removeBuono() {
-                await deleteBuono(id);
+                await deleteBuono(cf, id);
                 // try catch?
-                window.location.href = `buono.html?cf=${cf}`;
+                window.location.href = `buoni.html?cf=${cf}`;
             }
 
             async function init() {
-                await loadBuono(id);
+                await loadBuono();
+
+                let form = document.getElementById("modify-form");
+                form.addEventListener("submit", editBuono);
             }
         </script>
 
