@@ -31,7 +31,7 @@ public class DBHandler {
      */
     public String processInput() {
         // Split the input string into substrings based on whitespace
-        String[] tokens = inputString.split("\\s+");
+        String[] tokens = inputString.split("_");
         String command = tokens[0];
         String key = tokens.length > 1 ? tokens[1].trim() : null;
         String value = tokens.length > 2 ? tokens[2].trim() : null;
@@ -39,30 +39,30 @@ public class DBHandler {
         switch (command) {
             case "GET":
                 if (tokens.length != 2) {
-                    return "Invalid command. Usage: get <key>";
+                    return "0";
                 }
                 return database.getValue(key);
             case "POST":
                 if (tokens.length != 3) {
-                    return "Invalid command. Usage: post <key> <value>";
+                    return "0";
                 }
                 if (database.getValue(key) != null) {
-                    return "Key already exists";
+                    return "0";
                 }
                 database.setValue(key, value);
-                return "Value added successfully.";
+                return "1";
             case "PUT":
                 if (tokens.length != 3) {
-                    return "Invalid command. Usage: put <key> <value>";
+                    return "0";
                 }
                 database.modifyValue(key, value);
-                return "Value modified successfully.";
+                return "1";
             case "DELETE":
                 if (tokens.length != 2) {
-                    return "Invalid command. Usage: delete <key>";
+                    return "0";
                 }
                 database.removeValue(key);
-                return "Value deleted successfully.";
+                return "1";
             case "NAME":
                 return database.getName();
             case "KEYS":
