@@ -83,8 +83,13 @@
           email: email
         }
         
-        await postUtente(utente);
-        alert("Utente Registrato!");
+        try {
+          await postUtente(utente);
+          alert("Utente creato!");
+        } catch (error) {
+            alert(error.message);
+            console.error(error.message);
+        }
 
       }
 
@@ -95,14 +100,11 @@
         document.getElementById("login-cf").value=""; 
 
         try {
-        await getUtente(cf);
-        
-        window.location.href = `utente.html?cf=${cf}`;
-                
+          await getUtente(cf);
+          window.location.href = `utente.html?cf=${cf}`;
         } catch (error) {
-            //forse non serve perchè alert nel file js
-            alert("Utente non trovato o errore nella richiesta");
-            console.error("Errore:", error);
+            alert(error.message);
+            console.error(error.message);
         }
       }
 

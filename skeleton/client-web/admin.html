@@ -22,15 +22,18 @@
             window.onload = init();
 
             async function loadDati() {
-                
-                let dati = await getDati();
-                document.getElementById("text-num").innerText = dati["numeroUtenti"];
-                document.getElementById("text-sum").innerText = dati["sommaContributoDisponibile"];
-                document.getElementById("text-sumnc").innerText = dati["sommaContributoConvertito"];
-                document.getElementById("text-sumc").innerText = dati["sommaContributoUtilizzato"];
-                document.getElementById("text-numb").innerText = dati["numeroBuoniAttivi"];
-                document.getElementById("text-numbc").innerText = dati["numeroBuoniConsumati"];
-
+                try {
+                    let dati = await getDati();
+                    document.getElementById("text-num").innerText = dati["numeroUtenti"];
+                    document.getElementById("text-sum").innerText = dati["sommaContributoDisponibile"];
+                    document.getElementById("text-sumnc").innerText = dati["sommaContributoConvertito"];
+                    document.getElementById("text-sumc").innerText = dati["sommaContributoUtilizzato"];
+                    document.getElementById("text-numb").innerText = dati["numeroBuoniAttivi"];
+                    document.getElementById("text-numbc").innerText = dati["numeroBuoniConsumati"];
+                } catch (error) {
+                    alert(error.message);
+                    console.error(error.message);
+                }
             }
 
             async function init() {

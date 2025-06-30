@@ -1,10 +1,3 @@
-// Funzione di utilità utile per stampare errori sulla console e come alert.
-function onError(msg, error) {
-    const out = `${msg}: ${error}`;
-    console.error(out);
-    alert(out);
-}
-
 // Effettua la chiamata GET "/utenti/{cf}/buoni" e restituisce l'elenco dei buoni.
 async function getBuoni(cf) {
     const endpoint = `${API_URI}/utenti/${cf}/buoni`;
@@ -17,7 +10,7 @@ async function getBuoni(cf) {
 
         return await response.json();
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta GET "${endpoint}"`, error);
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     } 
 }
 
@@ -33,7 +26,7 @@ async function getBuono(cf, id) {
 
         return await response.json();
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta GET "${endpoint}"`, error);
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     } 
 }
 
@@ -53,7 +46,6 @@ async function postBuono(cf, buono) {
           if (!response.ok)
             throw new Error(`Risposta POST "${endpoint}" con errore: ${response.status} ${response.statusText}`);
     
-          //serve un return??
     } catch(error) {
         onError(`Impossibile eseguire la richiesta POST "${endpoint}"`, error);
     }  
@@ -69,16 +61,13 @@ async function consumaBuono(cf, id) {
             headers: {
               "Content-Type": "application/json",
             }
-            // body vuoto o boolean?
           });
     
           if (!response.ok)
             throw new Error(`Risposta PUT "${endpoint}" con errore: ${response.status} ${response.statusText}`);
 
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta PUT "${endpoint}"`, error);
-        //throw error; Re-throw per permettere al chiamante di gestire l'errore
-        //forse usare questo per l'esterno
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     }  
 }
 
@@ -99,9 +88,7 @@ async function putBuono(cf, id, valore) {
             throw new Error(`Risposta PUT "${endpoint}" con errore: ${response.status} ${response.statusText}`);
 
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta PUT "${endpoint}"`, error);
-        //throw error; Re-throw per permettere al chiamante di gestire l'errore
-        //forse usare questo per l'esterno
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     }  
 }
 
@@ -115,6 +102,6 @@ async function deleteBuono(cf, id) {
         if (!response.ok)
             throw new Error(`Risposta DELETE "${endpoint}" con errore: ${response.status} ${response.statusText}`);
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta DELETE "${endpoint}"`, error);
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     }   
 }

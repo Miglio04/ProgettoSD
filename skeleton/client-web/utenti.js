@@ -1,10 +1,4 @@
-// Funzione di utilità utile per stampare errori sulla console e come alert.
-function onError(msg, error) {
-    const out = `${msg}: ${error}`;
-    console.error(out);
-    alert(out);
-}
-
+//
 async function getDati() {
     const endpoint = `${API_URI}/admin`;
 
@@ -16,7 +10,7 @@ async function getDati() {
 
         return await response.json();
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta GET "${endpoint}"`, error);
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     }
 }
 
@@ -32,7 +26,7 @@ async function getUtente(cf) {
 
         return await response.json();
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta GET "${endpoint}"`, error);
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     }  
 }
 
@@ -52,8 +46,7 @@ async function postUtente(utente) {
           if (!response.ok)
             throw new Error(`Risposta POST "${endpoint}" con errore: ${response.status} ${response.statusText}`);
     
-          //serve un return??
     } catch(error) {
-        onError(`Impossibile eseguire la richiesta POST "${endpoint}"`, error);
+        throw new Error(`Impossibile eseguire la richiesta POST "${endpoint}": ${error}`);
     }  
 }

@@ -43,12 +43,15 @@
                     window.location.href = `utente.html?cf=${cf}`
                 });
 
-                let buoni = await getBuoni(cf);
-                console.log(buoni);
-
-                for (let buono of buoni) {
-                    addBuono(buono);
-                } 
+                try {
+                    let buoni = await getBuoni(cf);
+                    for (let buono of buoni) {
+                        addBuono(buono);
+                    }
+                } catch (error) {
+                    alert(error.message);
+                    console.error(error.message);
+                }
             }
 
             async function addBuono(buono) {
@@ -88,10 +91,13 @@
             }
 
             async function removeBuono(id) {
-                await deleteBuono(cf, id);
-
-                // try catch?
-                document.getElementById(`buono-${id}`).remove();
+                try {
+                    await deleteBuono(cf, id);
+                    document.getElementById(`buono-${id}`).remove();
+                } catch (error) {
+                    alert(error.message);
+                    console.error(error.message);
+                }
             }
 
             async function init() {

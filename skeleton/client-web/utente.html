@@ -29,7 +29,7 @@
 
         <input id="input-list" type="button" value="Vai alla lista dei buoni">
 
-        <h3>Crea buono</h3>
+        <h3 id="h3-text"></h3>
 
         <form id="input-form">
             <p>
@@ -73,29 +73,37 @@
             window.onload = init();
 
             async function loadUtente() {
+                try {
+                    document.getElementById("title-text").innerText = `Home - Utente ${cf}`;
+                    document.getElementById("h2-text").innerText = `Profilo Utente ${cf}`;
 
-                document.getElementById("title-text").innerText = `Home - Utente ${cf}`;
-                document.getElementById("h2-text").innerText = `Profilo Utente ${cf}`;
+                    let user = await getUtente(cf);
 
-                let user = await getUtente(cf)
+                    document.getElementById("text-cf").innerText = cf;
+                    document.getElementById("text-nome").innerText = user["nome"];
+                    document.getElementById("text-cognome").innerText = user["cognome"];
+                    document.getElementById("text-email").innerText = user["email"];
 
-                document.getElementById("text-cf").innerText = cf;
-                document.getElementById("text-nome").innerText = user["nome"];
-                document.getElementById("text-cognome").innerText = user["cognome"];
-                document.getElementById("text-email").innerText = user["email"];
+                    document.getElementById("text-saldoDisponibile").innerText = user["saldoDisponibile"];
+                    document.getElementById("text-saldoConvertitoInBuoni").innerText = user["saldoConvertitoInBuoni"];
+                    document.getElementById("text-saldoUtilizzato").innerText = user["saldoUtilizzato"];
 
-                document.getElementById("text-saldoDisponibile").innerText = user["saldoDisponibile"];
-                document.getElementById("text-saldoConvertitoInBuoni").innerText = user["saldoConvertitoInBuoni"];
-                document.getElementById("text-saldoUtilizzato").innerText = user["saldoUtilizzato"];
+                    document.getElementById("input-importo").setAttribute('max', user["saldoDisponibile"]);
 
-                document.getElementById("input-importo").setAttribute('max', user["saldoDisponibile"])
+                    let tasto = document.getElementById("input-list");
+                    tasto.addEventListener("click", () => {
+                        window.location.href = `buoni.html?cf=${cf}`;
+                    });
 
-                let tasto = document.getElementById("input-list");
-                tasto.addEventListener("click", () => {
-                    window.location.href = `buoni.html?cf=${cf}`
-                });
-
-                //fare che quando importo = 0 nascondere crea buono
+                    if(user["saldoDisponibile"] <= 0) {
+                        document.getElementById("input-form").hidden = true;
+                    } else {
+                        document.getElementById("h3-text").innerText = "Crea Buono";
+                    }
+                } catch (error) {
+                    alert(error.message);
+                    console.error(error.message);
+                }
             }
 
             async function createBuono(event) {
@@ -111,11 +119,14 @@
                     tipo: tipo
                 }
                 
-                //aggiungere try catch per gestire errori
-                await postBuono(cf, buono);
-                await loadUtente();
-                alert(`Buono creato!`);
-                //document.getElementById("text-buono").innerText = `Creato Buono #${buonoId}!`;
+                try {
+                    await postBuono(cf, buono);
+                    await loadUtente();
+                    alert(`Buono creato!`);
+                } catch (error) {
+                    alert(error.message); 
+                    console.error(error.message);
+                }
             }
 
             async function init() {

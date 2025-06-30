@@ -57,39 +57,39 @@
             window.onload = init();
 
             async function loadBuono() {
+                try {
+                    document.getElementById("title-text").innerText = `Buono ${id}`;
+                    document.getElementById("h2-text").innerText = `Buono ${id}`;
 
-                document.getElementById("title-text").innerText = `Buono ${id}`;
-                document.getElementById("h2-text").innerText = `Buono ${id}`;
+                    let buono = await getBuono(cf, id);
 
-                let buono = await getBuono(cf, id);
+                    document.getElementById("text-importo").innerText = buono["importo"];
+                    document.getElementById("text-tipo").innerText = buono["tipo"];
+                    document.getElementById("text-creazione").innerText = buono["dataCreazione"];
+                    document.getElementById("text-consumo").innerText = buono["dataConsumo"];
 
-                //aggiungere if per stato: true o false
-                document.getElementById("text-importo").innerText = buono["importo"];
-                document.getElementById("text-tipo").innerText = buono["tipo"];
-                document.getElementById("text-creazione").innerText = buono["dataCreazione"];
-                document.getElementById("text-consumo").innerText = buono["dataConsumo"];
+                    let tasto = document.getElementById("input-list");
+                    tasto.addEventListener("click", () => {
+                        window.location.href = `buoni.html?cf=${cf}`;
+                    });
 
-                let tasto = document.getElementById("input-list");
-                tasto.addEventListener("click", () => {
-                    window.location.href = `buoni.html?cf=${cf}`
-                });
-
-                if(!buono["isConsumato"]) {
-                    document.getElementById("text-stato").innerText = "Attivo";
-
-                    document.getElementById("modifica-title").innerText = "Modifica";
-
-                    let tasto = document.getElementById("delete-b");
-                    tasto.addEventListener("click", removeBuono);
-                    tasto = document.getElementById("consuma-b");
-                    tasto.addEventListener("click", consuma);
-
-                } else {
-                    document.getElementById("text-stato").innerText = "Consumato";
-
-                    document.getElementById("modify-form").hidden = true;
-                    document.getElementById("delete-b").hidden = true;
-                    document.getElementById("consuma-b").hidden = true;                }
+                    if(!buono["isConsumato"]) {
+                        document.getElementById("text-stato").innerText = "Attivo";
+                        document.getElementById("modifica-title").innerText = "Modifica";
+                        let tasto = document.getElementById("delete-b");
+                        tasto.addEventListener("click", removeBuono);
+                        tasto = document.getElementById("consuma-b");
+                        tasto.addEventListener("click", consuma);
+                    } else {
+                        document.getElementById("text-stato").innerText = "Consumato";
+                        document.getElementById("modify-form").hidden = true;
+                        document.getElementById("delete-b").hidden = true;
+                        document.getElementById("consuma-b").hidden = true;
+                    }
+                } catch (error) {
+                    alert(error.message);
+                    console.error(error.message);
+                }
             }
 
             async function editBuono(event) {
@@ -99,23 +99,35 @@
                 const valore = document.getElementById("input-select").value;
 
                 let modifica = {tipo:valore}
-                //controllare se funziona
-                await putBuono(cf, id, modifica);
-
-                await loadBuono();
+                try {
+                    await putBuono(cf, id, modifica);
+                    await loadBuono();
+                    alert("Buono modificato!");
+                } catch (error) {
+                    alert(error.message);
+                    console.error(error.message);
+                }
                 
             }
 
             async function consuma() {
-                await consumaBuono(cf, id);
-
-                await loadBuono();
+                try {
+                    await consumaBuono(cf, id);
+                    await loadBuono();
+                    alert("Buono consumato!");
+                } catch (error) {
+                    alert(error.message);
+                    console.error(error.message);
+                }
             }
 
             async function removeBuono() {
-                await deleteBuono(cf, id);
-                // try catch?
-                window.location.href = `buoni.html?cf=${cf}`;
+                try {
+                    await deleteBuono(cf, id);
+                    window.location.href = `buoni.html?cf=${cf}`;
+                } catch (error) {
+                    alert(error.message);
+                }
             }
 
             async function init() {
