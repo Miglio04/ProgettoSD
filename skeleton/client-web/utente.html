@@ -112,9 +112,9 @@
                 }
                 
                 //aggiungere try catch per gestire errori
-                const buonoId = await postBuono(cf, buono);
+                await postBuono(cf, buono);
                 await loadUtente();
-                alert(`Creato Buono #${buonoId}!`);
+                alert(`Buono creato!`);
                 //document.getElementById("text-buono").innerText = `Creato Buono #${buonoId}!`;
             }
 

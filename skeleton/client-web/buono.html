@@ -6,6 +6,8 @@
     <body data-server-no-reload>
         <h2 id="h2-text"></h2>
 
+        <input id="input-list" type="button" value="Torna alla lista dei buoni">
+
         <ul>
             <li><b>Importo: </b><span id="text-importo"></span></li>
             <li><b>Tipo: </b><span id="text-tipo"></span></li>
@@ -25,10 +27,10 @@
                     <option value="cinema">cinema</option>
                     <option value="musica">musica</option>
                     <option value="concerti">concerti</option>
-                    <option value="eventi_culturali">eventi culturali</option>
+                    <option value="eventi culturali">eventi culturali</option>
                     <option value="libri">libri</option>
                     <option value="musei">musei</option>
-                    <option value="strumenti_musicali">strumenti musicali</option>
+                    <option value="strumenti musicali">strumenti musicali</option>
                     <option value="teatro">teatro</option>
                     <option value="danza">danza</option>
             </select>
@@ -41,8 +43,8 @@
 
         <hr>
 
-        <p id="delete-p"></p>
-        <p id="consuma-p"></p>
+        <input id="delete-b" type="button" value="Elimina">
+        <input id="consuma-b" type="button" value="Consuma">
 
         <script src="config.js"></script>
         <script src="buoni.js"></script>
@@ -55,53 +57,52 @@
             window.onload = init();
 
             async function loadBuono() {
+
                 document.getElementById("title-text").innerText = `Buono ${id}`;
                 document.getElementById("h2-text").innerText = `Buono ${id}`;
 
-                let buono = await getbuono(cf, id);
+                let buono = await getBuono(cf, id);
 
                 //aggiungere if per stato: true o false
                 document.getElementById("text-importo").innerText = buono["importo"];
                 document.getElementById("text-tipo").innerText = buono["tipo"];
-                document.getElementById("text-creazione").innerText = buono["data_creazione"];
-                document.getElementById("text-consumo").innerText = buono["data_consumo"];
+                document.getElementById("text-creazione").innerText = buono["dataCreazione"];
+                document.getElementById("text-consumo").innerText = buono["dataConsumo"];
 
-                if(!buono["stato"]) {
+                let tasto = document.getElementById("input-list");
+                tasto.addEventListener("click", () => {
+                    window.location.href = `buoni.html?cf=${cf}`
+                });
+
+                if(!buono["isConsumato"]) {
                     document.getElementById("text-stato").innerText = "Attivo";
 
                     document.getElementById("modifica-title").innerText = "Modifica";
 
-                    let para = document.getElementById("delete-p");
-
-                    let tasto = document.createElement("button");
-                    tasto.type = "button";
-                    tasto.innerText = "Elimina";
-                    tasto.addEventListener("click", () => removeBuono);
-                    para.appendChild(tasto);
-
-                    para = document.getElementById("consuma-p");
-                    tasto = document.createElement("button");
-                    tasto.type = "button";
-                    tasto.innerText = "Consuma";
-                    tasto.addEventListener("click", () => consuma);
-                    para.appendChild(tasto);
+                    let tasto = document.getElementById("delete-b");
+                    tasto.addEventListener("click", removeBuono);
+                    tasto = document.getElementById("consuma-b");
+                    tasto.addEventListener("click", consuma);
 
                 } else {
                     document.getElementById("text-stato").innerText = "Consumato";
 
                     document.getElementById("modify-form").hidden = true;
-                }
+                    document.getElementById("delete-b").hidden = true;
+                    document.getElementById("consuma-b").hidden = true;                }
             }
 
             async function editBuono(event) {
                 event.preventDefault();
 
+
                 const valore = document.getElementById("input-select").value;
 
+                let modifica = {tipo:valore}
                 //controllare se funziona
-                await putBuono(cf, id, valore);
+                await putBuono(cf, id, modifica);
 
-                await loadbuono();
+                await loadBuono();
                 
             }
 

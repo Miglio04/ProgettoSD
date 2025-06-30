@@ -9,11 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -31,6 +35,7 @@ public class UtentiResource {
     static{
         // inizializza i lock per gli utenti
         List<String> cfUtenti = CFUtenti();
+        System.out.println("Lock inizializzati: " + cfUtenti);
         if(cfUtenti != null){
             for(String cf : cfUtenti){
                 locks.put(cf, new Object());
@@ -41,19 +46,19 @@ public class UtentiResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response postUtente(Utente u){
-        try (Socket socket = new Socket(host, port);
-             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-            
+        try{ 
             u.setSaldoDisponibile(500);
             u.setSaldoConvertitoInBuoni(0);
             u.setSaldoUtilizzato(0);
 
-            if(!checkUtente(u))
+            if(!checkUtente(u)){
+                System.out.println("Utente non valido: " + u.getCodiceFiscale());
                 return Response.status(Response.Status.BAD_REQUEST).build();
-                
+            }
+
             // inserisci l'utente nel DB
             if(!insertUtente(u)){
+                System.out.println("Errore nella richiesta di inserimento dell'utente " + u.getCodiceFiscale());
                 return Response.status(Response.Status.BAD_REQUEST).build();
             }
 
@@ -61,17 +66,16 @@ public class UtentiResource {
 
             // inserisci la lista dei buoni dell'utente nel DB(vuota)
             List buoni = new ArrayList<Integer>();
-            if(!BuoniResource.insertListaBuoni(buoni, u.getCodiceFiscale()))
+            if(!BuoniResource.insertListaBuoni(buoni, u.getCodiceFiscale())){
+                System.out.println("Errore nell'inserimento della lista dei buoni dell'utente " + u.getCodiceFiscale());
                 return Response.status(Response.Status.BAD_REQUEST).build();
-
-            // crea la disponibilità
-            synchronized(BuoniResource.disponibilita){
-                BuoniResource.disponibilita.put(u.getCodiceFiscale(), u.getSaldoDisponibile());
             }
 
             URI uri = URI.create("utenti/" + u.getCodiceFiscale());
+            System.out.println("Utente creato: " + u.getCodiceFiscale());
             return Response.created(uri).build();
         }
+
         catch(Exception e){
             e.printStackTrace();
         }
@@ -84,7 +88,6 @@ public class UtentiResource {
         if(u.getCodiceFiscale() == null)
             return false;
         if(u.getNome() == null){
-            System.out.println("Nome non valido");
            return false;
         }
         if(u.getCognome() == null)
@@ -105,7 +108,7 @@ public class UtentiResource {
         try (Socket socket = new Socket(host, port);
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-            out.println("GET utente-" + cf);
+            out.println("GET_utente-" + cf);
             String response = in.readLine();
             if(response == null || response.equals("Invalid command. Usage: get <key>")){
                 return null;
@@ -125,9 +128,9 @@ public class UtentiResource {
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
             if(u.getCodiceFiscale() == null)
                 return false;
-            out.println("POST utente-" + u.getCodiceFiscale() + " " + jsonb.toJson(u));
+            out.println("POST_utente-" + u.getCodiceFiscale() + "_" + jsonb.toJson(u));
             String postAck = in.readLine();
-            return postAck.equals("Value added successfully.");
+            return postAck.equals("1");
             }catch(Exception e){
                 e.printStackTrace();
             }
@@ -148,27 +151,13 @@ public class UtentiResource {
                 return false;
 
             // aggiorna l'utente nel DB
-            out.println("PUT utente-" + u.getCodiceFiscale() + " " + jsonb.toJson(u));
+            out.println("PUT_utente-" + u.getCodiceFiscale() + "_" + jsonb.toJson(u));
             String putAck = in.readLine();
-            return putAck.equals("Value modified successfully.");
+            return putAck.equals("1");
             }catch(Exception e){
                 e.printStackTrace();
             }
             return false;
-    }
-
-    // elimina un utente dal DB
-    protected static boolean deleteUtente(String cf){
-        try (Socket socket = new Socket(host, port);
-             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-            out.println("DELETE utente-" + cf);
-            String deleteAck = in.readLine();
-            return deleteAck.equals("Key not found");
-        }catch(Exception e){
-            e.printStackTrace();
-        }
-        return false;
     }
 
     // restituisce i codici fiscali di tutti gli utenti nel DB
@@ -192,10 +181,61 @@ public class UtentiResource {
                         }
                     }
                 }
+                System.out.println(utenti);
                 return utenti;
         }catch(Exception e){
             e.printStackTrace();
         }
         return null;
     }
+
+    // restituisce le informazioni sullo stato globale del sistema:
+    // numero di utenti registrati, contributi(suddivisi in convertiti, disponibili e consumati) e numero buoni
+    @Path("admin")
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public JsonObject getDatiGlobali(){
+        int numeroUtenti = 0;
+        double sommaContributoDisponibile = 0;
+        double sommaContributoConvertito = 0;
+        double sommaContributoUtilizzato = 0;
+        int numeroBuoniConsumati = 0;
+        int numeroBuoniAttivi = 0;
+
+        List<String> cfUtenti = CFUtenti();
+        System.out.println("Utenti trovati: " + cfUtenti);
+                
+        for(String cf : cfUtenti){
+            synchronized(locks.get(cf)){
+                Utente u = retrieveUtente(cf);
+                if(u != null){
+                    numeroUtenti++;
+                    sommaContributoDisponibile += u.getSaldoDisponibile();
+                    sommaContributoConvertito += u.getSaldoConvertitoInBuoni();
+                    sommaContributoUtilizzato += u.getSaldoUtilizzato();
+
+                    // ottengo i buoni dell'utente
+                    List<Buono> buoni = BuoniResource.retrieveListaBuoni(cf);
+                    for(Buono b : buoni){
+                        if(b.getIsConsumato()){
+                            numeroBuoniConsumati++;
+                        }else{
+                            numeroBuoniAttivi++;
+                        }
+                    }
+                }
+            }    
+        }
+
+        JsonObject statistiche = Json.createObjectBuilder()
+        .add("numeroUtenti", numeroUtenti)
+        .add("sommaContributoDisponibile", sommaContributoDisponibile)
+        .add("sommaContributoConvertito", sommaContributoConvertito)
+        .add("sommaContributoUtilizzato", sommaContributoUtilizzato)
+        .add("numeroBuoniConsumati", numeroBuoniConsumati)
+        .add("numeroBuoniAttivi", numeroBuoniAttivi)
+        .build();
+        return statistiche;
+    }
+
 }

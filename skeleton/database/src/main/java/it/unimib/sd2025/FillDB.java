@@ -16,5 +16,11 @@ public class FillDB {
         db.setValue("buono-6", "{\"id\":6,\"importo\":85.0,\"tipo\":\"musica\",\"isConsumato\":false,\"dataCreazione\":\"2023-10-02\",\"dataConsumo\":null,\"CFProprietario\":\"ABCDEF11A11A111C\"}");
         db.setValue("buono-7", "{\"id\":7,\"importo\":26.0,\"tipo\":\"cinema\",\"isConsumato\":false,\"dataCreazione\":\"2023-10-01\",\"dataConsumo\":null,\"CFProprietario\":\"ABCDEF11A11A111D\"}");
         db.setValue("buono-8", "{\"id\":8,\"importo\":199.0,\"tipo\":\"concerti\",\"isConsumato\":false,\"dataCreazione\":\"2023-10-02\",\"dataConsumo\":null,\"CFProprietario\":\"ABCDEF11A11A111D\"}");
+
+        db.setValue("buoni-ABCDEF11A11A111A", "[1,2]");
+        db.setValue("buoni-ABCDEF11A11A111B", "[3,4]");
+        db.setValue("buoni-ABCDEF11A11A111C", "[5,6]");
+        db.setValue("buoni-ABCDEF11A11A111D", "[7,8]");
+        System.out.println("Database inizializzato con dati di esempio.");
     }
 }

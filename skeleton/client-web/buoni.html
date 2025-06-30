@@ -44,9 +44,10 @@
                 });
 
                 let buoni = await getBuoni(cf);
+                console.log(buoni);
 
-                for (let id of buoni) {
-                    addBuono(buoni[id]);
+                for (let buono of buoni) {
+                    addBuono(buono);
                 } 
             }
 
@@ -60,12 +61,16 @@
                 row.insertCell().innerText = id;
                 row.insertCell().innerText = buono["importo"];
                 row.insertCell().innerText = buono["tipo"];
-                row.insertCell().innerText = buono["stato"];
-                row.insertCell().innerText = buono["data_creazione"];
-                row.insertCell().innerText = buono["data_consumo"];
+                if(buono[  "isConsumato"]) {
+                    row.insertCell().innerText = "Consumato";
+                } else {
+                    row.insertCell().innerText = "Attivo";
+                }
+                row.insertCell().innerText = buono["dataCreazione"];
+                row.insertCell().innerText = buono["dataConsumo"];
                 let action = row.insertCell();
 
-                if(buono["stato"] == "attivo") {
+                if(!buono["isConsumato"]) {
                     let tasto = document.createElement("button");
                     tasto.type = "button";
                     tasto.innerText = "Rimuovi";
@@ -90,7 +95,7 @@
             }
 
             async function init() {
-                await loadBuoni(cf);
+                await loadBuoni();
 
                 //serve altro?
             }
