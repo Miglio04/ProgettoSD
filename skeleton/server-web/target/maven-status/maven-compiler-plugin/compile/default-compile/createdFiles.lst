@@ -1,7 +1,8 @@
-it\unimib\sd2025\UtenteResource.class
-it\unimib\sd2025\Utente.class
+it\unimib\sd2025\AdminResource.class
 it\unimib\sd2025\BuoniResource.class
 it\unimib\sd2025\BuoniResource$1.class
-it\unimib\sd2025\Prova.class
 it\unimib\sd2025\Buono.class
 it\unimib\sd2025\UtentiResource.class
+it\unimib\sd2025\UtenteResource.class
+it\unimib\sd2025\Utente.class
+it\unimib\sd2025\Prova.class

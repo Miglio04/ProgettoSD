@@ -24,12 +24,12 @@
             async function loadDati() {
                 
                 let dati = await getDati();
-                document.getElementById("text-num").innerText = dati["num"];
-                document.getElementById("text-sum").innerText = dati["sum"];
-                document.getElementById("text-sumnc").innerText = dati["sumnc"];
-                document.getElementById("text-sumc").innerText = dati["sumc"];
-                document.getElementById("text-numb").innerText = dati["numb"];
-                document.getElementById("text-numbc").innerText = dati["numbc"];
+                document.getElementById("text-num").innerText = dati["numeroUtenti"];
+                document.getElementById("text-sum").innerText = dati["sommaContributoDisponibile"];
+                document.getElementById("text-sumnc").innerText = dati["sommaContributoConvertito"];
+                document.getElementById("text-sumc").innerText = dati["sommaContributoUtilizzato"];
+                document.getElementById("text-numb").innerText = dati["numeroBuoniAttivi"];
+                document.getElementById("text-numbc").innerText = dati["numeroBuoniConsumati"];
 
             }
 

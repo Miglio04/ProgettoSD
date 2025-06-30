@@ -74,7 +74,7 @@ public class BuoniResource{
                 buono.setDataCreazione(LocalDate.now());
                 buono.setDataConsumo(null);
                 buono.setCFProprietario(cf);
-                    buono.setId(lastId.incrementAndGet());
+                buono.setId(lastId.incrementAndGet());
                 /*
                 if(!buono.setImporto(Double.parseDouble(json.getString("importo"))))
                     return Response.status(Response.Status.BAD_REQUEST).build();
@@ -97,7 +97,7 @@ public class BuoniResource{
                 }
 
                 // aggiorno disponibilità e assegno id al buono
-                double disp = disponibilita.get(cf);
+                double disp = u.getSaldoDisponibile();
                 if(disp < buono.getImporto()){
                     System.out.println("Disponibilità non sufficiente per il buono");
                     return Response.status(Response.Status.BAD_REQUEST).build();
