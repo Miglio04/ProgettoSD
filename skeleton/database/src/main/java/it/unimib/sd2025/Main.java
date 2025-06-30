@@ -25,6 +25,7 @@ public class Main {
 
         System.out.println("Database listening at localhost:" + PORT);
         database = new Database("mydb");
+        FillDB.postData(database);
 
         try {
             while (true)
