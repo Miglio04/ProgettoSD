@@ -63,7 +63,7 @@ Nel database viene caricato un file contente degli utenti iniziali e dei buoni c
 4. **Vista Admin**
    - Accedendo come amministratore si può visualizzare lo stato globale: numero utenti, somme dei contributi, numero di buoni generati e consumati, ecc.
 
-E' possibile trovare gli esempi delle schermate nei file `index.png` `utente1.png` `utente2.png` `buoni.png` `buono1.png` `buono2.png` `admin.png`
+E' possibile trovare gli esempi delle schermate nei file `index.png` `utente1.png` `utente2.png` `buoni.png` `buono1.png` `buono2.png` `admin.png` presenti nella cartella `screenshots`.
 
 ## Note Tecniche
 
