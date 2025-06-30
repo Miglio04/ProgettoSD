@@ -21,10 +21,10 @@ POST_buono-1_{"id":1,"importo":12.0,"tipo":"cinema","isConsumato":false,"dataCre
 
 | Comando | Parametri           | Descrizione                                | Esempio          |
 |---------|---------------------|--------------------------------------------|------------------|
-| POST    | chiave, valore      | Imposta il valore alla chiave              | `POST key1 val1` |
-| GET     | chiave              | Restituice il valore associato alla chiave | `GET key1`       |
-| PUT     | chiave, valore      | Modifica il valore associato alla chiave   | `PUT key1 val2`  |
-| DELETE  | chiave              | Rimuove la chiave e il valore associato    | `DELETE key1`    |
+| POST    | chiave, valore      | Imposta il valore alla chiave              | `POST_key1_val1` |
+| GET     | chiave              | Restituice il valore associato alla chiave | `GET_key1`       |
+| PUT     | chiave, valore      | Modifica il valore associato alla chiave   | `PUT_key1_val2`  |
+| DELETE  | chiave              | Rimuove la chiave e il valore associato    | `DELETE_key1`    |
 | KEYS    |                     | Restituisce tutte le chiavi                | `KEYS`           |
 | NAME    |                     | Restituisce il nome del database           | `NAME`           |
 

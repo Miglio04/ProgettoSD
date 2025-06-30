@@ -8,7 +8,6 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.json.JsonObject;
@@ -30,15 +29,17 @@ public class BuoniResource{
 
     // la mappa tiene traccia della disponibilità di ogni utente
     //TODO: inizializza disponibilità utenti all'avvio
-    public static final ConcurrentHashMap<String, Double> disponibilita = new ConcurrentHashMap();
+    // public static final ConcurrentHashMap<String, Double> disponibilita = new ConcurrentHashMap();
     
     // l'ultimo id che è stato usato per un buono
-    
+    private static final Jsonb jsonb = JsonbBuilder.create();
+
     private static final AtomicInteger lastId = new AtomicInteger(10);
+
     
     private final String host = "localhost";
     private final int port = 3030;
-    private static final Jsonb jsonb = JsonbBuilder.create();
+
 
     // restituisce la lista dei buoni dell'utente
     @GET
@@ -68,22 +69,11 @@ public class BuoniResource{
         synchronized(UtentiResource.locks.get(cf)){   
             System.out.println("Lock acquisito per l'utente: " + cf);
             try {
-                
-                //Buono buono = new Buono();
                 buono.setIsConsumato(false);
                 buono.setDataCreazione(LocalDate.now());
                 buono.setDataConsumo(null);
                 buono.setCFProprietario(cf);
                 buono.setId(lastId.incrementAndGet());
-                /*
-                if(!buono.setImporto(Double.parseDouble(json.getString("importo"))))
-                    return Response.status(Response.Status.BAD_REQUEST).build();
-                
-                
-               if(!buono.setTipo(json.getString("tipo"))){
-                    return Response.status(Response.Status.BAD_REQUEST).build();
-                }
-                */
                 
                 if(!buono.setTipo(buono.getTipo())){
                     System.out.println("Tipo non valido");
@@ -102,8 +92,6 @@ public class BuoniResource{
                     System.out.println("Disponibilità non sufficiente per il buono");
                     return Response.status(Response.Status.BAD_REQUEST).build();
                 }
-                disponibilita.put(cf, disp - buono.getImporto());
-                // genero l'id del buono e aggiorno la variabile globale
 
                 // aggiorno utente nel DB
                 u.setSaldoDisponibile(u.getSaldoDisponibile() - buono.getImporto());
@@ -134,18 +122,6 @@ public class BuoniResource{
         System.out.println("Qualcosa è andato storto durante la creazione del buono");
         return Response.status(Response.Status.BAD_REQUEST).build();
     }
-
-    // TODO: PUT utenti/{cf}/buoni/{idBuono}
-    /*
-    @PUT
-    @Path("{idBuono}")
-    @Consumes(MediaType.APPLICATION_JSON)
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response putBuono(@PathParam("cf") String cf, @PathParam("idBuono") int idBuono){
-        return Response.status(Response.Status.BAD_REQUEST).build();
-    }
-*/
-    // TODO: PUT utenti/{cf}/buoni/{idBuono}
 
     @PUT
     @Path("{idBuono}/consuma")
