@@ -83,8 +83,8 @@
           email: email
         }
         
-        // usare alert
         await postUtente(utente);
+        alert("Utente Registrato!");
 
       }
 
@@ -94,18 +94,16 @@
         const cf = document.getElementById("login-cf").value;
         document.getElementById("login-cf").value=""; 
 
-        try { //server?
-        let res = await getUtente(cf);
+        try {
+        await getUtente(cf);
         
-        if (res) {
-            window.location.href = `utente.html?cf=${cf}`;
+        window.location.href = `utente.html?cf=${cf}`;
+                
+        } catch (error) {
+            //forse non serve perchè alert nel file js
+            alert("Utente non trovato o errore nella richiesta");
+            console.error("Errore:", error);
         }
-        
-    } catch (error) {
-        //forse non serve perchè alert nel file js
-        alert("Utente non trovato o errore nella richiesta");
-        console.error("Errore:", error);
-    }
       }
 
       async function init() {
@@ -120,5 +118,3 @@
   </body>
 
 </html>
-
-<!-- cosa succede se utente è già stato inserito? -->

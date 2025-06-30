@@ -6,23 +6,6 @@
     <body data-server-no-reload>
         <h2>Stato Globale del Sistema</h2>
 
-        <table border="1">
-        <thead>
-            <tr>
-            <th>CF</th>
-            <th>Nome</th>
-            <th>Cognome</th>
-            <th>Email</th>
-            <th>Disponibile</th>
-            <th>Usato ma non consumato</th>
-            <th>Usato e consumato</th>
-            </tr>
-        </thead>
-        <tbody id="table-body">
-
-        </tbody>
-        </table>
-
         <ul>
             <li><b>Numero utenti: </b><span id="text-num"></span></li>
             <li><b>Somma dei contributi disponibile: </b><span id="text-sum"></span></li>
@@ -39,11 +22,6 @@
             window.onload = init();
 
             async function loadDati() {
-                let utenti = await getUtenti();
-
-                for (let cf of utenti) {
-                    addUtente(utenti[cf]);
-                }   
                 
                 let dati = await getDati();
                 document.getElementById("text-num").innerText = dati["num"];
@@ -55,35 +33,8 @@
 
             }
 
-            async function addUtente(utente) {
-                let cf = utente["cf"];
-
-                let tbody = document.getElementById("table-body");
-                let row = tbody.insertRow();
-
-                // Aggiungo tutte le colonne.
-                row.insertCell().innerText = cf;
-                row.insertCell().innerText = utente["nome"];
-                row.insertCell().innerText = utente["cognome"];
-                row.insertCell().innerText = utente["email"];
-                row.insertCell().innerText = utente["contributo"];
-                row.insertCell().innerText = utente["bnc"];
-                row.insertCell().innerText = utente["bc"];
-                let action = row.insertCell();
-
-                let tasto = document.createElement("button");
-                tasto.type = "button";
-                tasto.innerText = "Dettagli";
-                tasto.addEventListener("click", () => {
-                window.location.href = `utente.html?id=${cf}`
-                });
-                action.appendChild(tasto);
-            }
-
             async function init() {
                 await loadDati();
-
-                //continua?
             }
         </script>
     </body>
