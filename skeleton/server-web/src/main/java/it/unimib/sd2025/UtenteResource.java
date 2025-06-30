@@ -21,7 +21,9 @@ public class UtenteResource {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getUtente(@PathParam("cf") String cf) {
+        System.out.println("get utente" + cf);
         synchronized(UtentiResource.locks.get(cf)) { // sincronizza l'accesso all'utente
+            System.out.println("Lock acquisito per l'utente: " + cf);
             try {
                 Utente u = UtentiResource.retrieveUtente(cf);
                 if (u == null) {

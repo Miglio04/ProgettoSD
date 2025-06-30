@@ -45,6 +45,10 @@ public class UtentiResource {
              PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
             
+            u.setSaldoDisponibile(500);
+            u.setSaldoConvertitoInBuoni(0);
+            u.setSaldoUtilizzato(0);
+
             if(!checkUtente(u))
                 return Response.status(Response.Status.BAD_REQUEST).build();
                 
@@ -176,14 +180,14 @@ public class UtentiResource {
                 String keysToParse = in.readLine();
 
                 // rimuovo le parentesi quadre e separo le diverse chiavi
-                String[] keysParsed = keysToParse.substring(1, -1).split(",");
+                String[] keysParsed = keysToParse.substring(1, keysToParse.length() - 1).split(",");
 
                 // seleziono solo le chiavi degli utenti
                 List utenti = new ArrayList<String>();
                 for(int i = 0; i < keysParsed.length; i++){
                     String[] typeId = keysParsed[i].split("-");
                     if(typeId.length == 2){
-                        if(typeId[0].equals("Utente")){
+                        if(typeId[0].equals("utente")){
                             utenti.add(typeId[1]);
                         }
                     }

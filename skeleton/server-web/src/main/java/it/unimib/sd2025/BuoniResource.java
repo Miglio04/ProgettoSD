@@ -62,7 +62,9 @@ public class BuoniResource{
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response postBuono(@PathParam("cf") String cf, JsonObject json){
-        synchronized(UtentiResource.locks.get(cf)){    
+        System.out.println("POST Buono: " + cf);
+        synchronized(UtentiResource.locks.get(cf)){   
+            System.out.println("Lock acquisito per l'utente: " + cf);
             try {
                 Buono buono = new Buono();
                 buono.setIsConsumato(false);
@@ -71,7 +73,7 @@ public class BuoniResource{
                 buono.setCFProprietario(cf);
                     buono.setId(lastId.incrementAndGet());
                 
-                if(!buono.setImporto(json.getJsonNumber("importo").doubleValue()))
+                if(!buono.setImporto(Double.parseDouble(json.getString("importo"))))
                     return Response.status(Response.Status.BAD_REQUEST).build();
                 if(!buono.setTipo(json.getString("tipo"))){
                     return Response.status(Response.Status.BAD_REQUEST).build();

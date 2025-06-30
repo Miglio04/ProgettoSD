@@ -63,11 +63,12 @@
                 //aggiungere if per stato: true o false
                 document.getElementById("text-importo").innerText = buono["importo"];
                 document.getElementById("text-tipo").innerText = buono["tipo"];
-                document.getElementById("text-stato").innerText = buono["stato"];
                 document.getElementById("text-creazione").innerText = buono["data_creazione"];
                 document.getElementById("text-consumo").innerText = buono["data_consumo"];
 
-                if(buono["stato"] == "attivo") {
+                if(!buono["stato"]) {
+                    document.getElementById("text-stato").innerText = "Attivo";
+
                     document.getElementById("modifica-title").innerText = "Modifica";
 
                     let para = document.getElementById("delete-p");
@@ -82,10 +83,12 @@
                     tasto = document.createElement("button");
                     tasto.type = "button";
                     tasto.innerText = "Consuma";
-                    tasto.addEventListener("click", () => consumaBuono);
+                    tasto.addEventListener("click", () => consuma);
                     para.appendChild(tasto);
 
                 } else {
+                    document.getElementById("text-stato").innerText = "Consumato";
+
                     document.getElementById("modify-form").hidden = true;
                 }
             }
@@ -96,14 +99,14 @@
                 const valore = document.getElementById("input-select").value;
 
                 //controllare se funziona
-                await putBuono(cf, id, "tipo", valore);
+                await putBuono(cf, id, valore);
 
                 await loadbuono();
                 
             }
 
-            async function consumaBuono() {
-                await putBuono(cf, id, "stato", "consumato");
+            async function consuma() {
+                await consumaBuono(cf, id);
 
                 await loadBuono();
             }

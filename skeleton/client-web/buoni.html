@@ -34,7 +34,7 @@
 
             window.onload = init();
 
-            async function loadBuoni(cf) {
+            async function loadBuoni() {
                 document.getElementById("title-text").innerText = `Lista buoni - ${cf}`;
                 document.getElementById("h2-text").innerText = `Lista buoni di ${cf}`;
 
@@ -43,7 +43,11 @@
                     window.location.href = `utente.html?cf=${cf}`
                 });
 
-                //continua
+                let buoni = await getBuoni(cf);
+
+                for (let id of buoni) {
+                    addBuono(buoni[id]);
+                } 
             }
 
             async function addBuono(buono) {
@@ -79,7 +83,7 @@
             }
 
             async function removeBuono(id) {
-                await deleteBuono(id);
+                await deleteBuono(cf, id);
 
                 // try catch?
                 document.getElementById(`buono-${id}`).remove();

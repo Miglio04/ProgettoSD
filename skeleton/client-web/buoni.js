@@ -60,8 +60,31 @@ async function postBuono(cf, buono) {
 }
 
 // 
-async function putBuono(cf, id, parametro, valore) {
-    const endpoint = `${API_URI}/utenti/${cf}/buoni/${id}/${parametro}`;
+async function consumaBuono(cf, id) {
+    const endpoint = `${API_URI}/utenti/${cf}/buoni/${id}/consuma`;
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            }
+            // body vuoto o boolean?
+          });
+    
+          if (!response.ok)
+            throw new Error(`Risposta PUT "${endpoint}" con errore: ${response.status} ${response.statusText}`);
+
+    } catch(error) {
+        onError(`Impossibile eseguire la richiesta PUT "${endpoint}"`, error);
+        //throw error; Re-throw per permettere al chiamante di gestire l'errore
+        //forse usare questo per l'esterno
+    }  
+}
+
+// 
+async function putBuono(cf, id, valore) {
+    const endpoint = `${API_URI}/utenti/${cf}/buoni/${id}/tipo`;
 
     try {
         const response = await fetch(endpoint, {
@@ -74,10 +97,6 @@ async function putBuono(cf, id, parametro, valore) {
     
           if (!response.ok)
             throw new Error(`Risposta PUT "${endpoint}" con errore: ${response.status} ${response.statusText}`);
-    
-          /* server un return?
-          const data = await response.json();
-          return data;*/
 
     } catch(error) {
         onError(`Impossibile eseguire la richiesta PUT "${endpoint}"`, error);
@@ -99,5 +118,3 @@ async function deleteBuono(cf, id) {
         onError(`Impossibile eseguire la richiesta DELETE "${endpoint}"`, error);
     }   
 }
-
-//valutare il resto delle funzioni

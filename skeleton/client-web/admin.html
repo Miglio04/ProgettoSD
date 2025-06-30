@@ -41,10 +41,10 @@
             async function loadDati() {
                 let utenti = await getUtenti();
 
-                /*for (let id in keyboards) {
-                addKeyboard(keyboards[id]);
-                }   for da capire se farlo su oggetto o su lista   
-                */
+                for (let cf of utenti) {
+                    addUtente(utenti[cf]);
+                }   
+                
                 let dati = await getDati();
                 document.getElementById("text-num").innerText = dati["num"];
                 document.getElementById("text-sum").innerText = dati["sum"];

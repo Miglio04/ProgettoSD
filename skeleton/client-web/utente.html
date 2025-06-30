@@ -22,9 +22,9 @@
         <h3>Contributo</h3>
         
         <ul>
-            <li><b>Disponibile: </b><span id="text-contributo"></span></li>
-            <li><b>Usato ma non consumato: </b><span id="text-bnc"></span></li>
-            <li><b>Usato e consumato: </b><span id="text-bc"></span></li>
+            <li><b>Disponibile: </b><span id="text-saldoDisponibile"></span></li>
+            <li><b>Usato ma non consumato: </b><span id="text-saldoConvertitoInBuoni"></span></li>
+            <li><b>Usato e consumato: </b><span id="text-saldoUtilizzato"></span></li>
         </ul>
 
         <input id="input-list" type="button" value="Vai alla lista dei buoni">
@@ -72,23 +72,23 @@
 
             window.onload = init();
 
-            async function loadUtente(cf) {
+            async function loadUtente() {
 
                 document.getElementById("title-text").innerText = `Home - Utente ${cf}`;
                 document.getElementById("h2-text").innerText = `Profilo Utente ${cf}`;
 
                 let user = await getUtente(cf)
 
-                document.getElementById("text-cf").innerText = user["cf"];
+                document.getElementById("text-cf").innerText = cf;
                 document.getElementById("text-nome").innerText = user["nome"];
                 document.getElementById("text-cognome").innerText = user["cognome"];
                 document.getElementById("text-email").innerText = user["email"];
 
-                document.getElementById("text-contributo").innerText = user["contributo"];
-                document.getElementById("text-bnc").innerText = user["bnc"];
-                document.getElementById("text-bc").innerText = user["bc"];
+                document.getElementById("text-saldoDisponibile").innerText = user["saldoDisponibile"];
+                document.getElementById("text-saldoConvertitoInBuoni").innerText = user["saldoConvertitoInBuoni"];
+                document.getElementById("text-saldoUtilizzato").innerText = user["saldoUtilizzato"];
 
-                document.getElementById("input-importo").setAttribute('max', user["contributo"])
+                document.getElementById("input-importo").setAttribute('max', user["saldoDisponibile"])
 
                 let tasto = document.getElementById("input-list");
                 tasto.addEventListener("click", () => {
@@ -98,7 +98,7 @@
                 //fare che quando importo = 0 nascondere crea buono
             }
 
-            async function createBuono(cf, event) {
+            async function createBuono(event) {
                 event.preventDefault();
 
                 const importo = document.getElementById("input-importo").value;
@@ -111,21 +111,18 @@
                     tipo: tipo
                 }
                 
-                try {
-                    const buonoId = await postBuono(cf, buono);
-                    alert(`Creato Buono #${buonoId}!`);
-                } catch (error) {
-                    //forse non serve perchè alert nel file js
-                    alert(`Errore nella creazione del buono: ${error.message}`);
-                }
+                //aggiungere try catch per gestire errori
+                const buonoId = await postBuono(cf, buono);
+                await loadUtente();
+                alert(`Creato Buono #${buonoId}!`);
                 //document.getElementById("text-buono").innerText = `Creato Buono #${buonoId}!`;
             }
 
             async function init() {
-                await loadUtente(cf);
+                await loadUtente();
 
                 let form = document.getElementById("input-form");
-                form.addEventListener("submit", (event) => createBuono(cf, event));
+                form.addEventListener("submit", createBuono);
             }
 
         </script>
