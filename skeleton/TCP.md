@@ -1,85 +1,47 @@
 # Progetto Sistemi Distribuiti 2024-2025 - TCP
+## 1. Panoramica del protocollo utilizzato
 
-Documentare qui il protocollo su socket TCP che espone il database.
+- **Tipo:** Testuale
+- **Porta Utilizzate:**  3030
 
-Come scritto anche nel documento di consegna del progetto, si ha completa libertà su come implementare il protoccolo e i comandi del database. Alcuni suggerimenti sono:
-
-1. Progettare un protocollo testuale (tipo HTTP), è più semplice da implementare anche se meno efficiente.
-2. Dare un'occhiata al protocollo di [Redis](https://redis.io/docs/reference/protocol-spec/). Si può prendere ispirazione anche solo in alcuni punti.
-
-Di solito il protocollo e i comandi del database sono due cose diverse. Tuttavia per il progetto, per evitare troppa complessità, si può documentare insieme il protocollo e i comandi implementati nel database.
-
-La documentazione può variare molto in base al tipo di protocollo che si vuole costruire:
-
-* Se è un protocollo testuale simile a quello di Redis, è necessario indicare il formato delle richieste e delle risposte, sia dei comandi sia dei dati.
-
-* Se è un protocollo binario, è necessario specificare bene il formato di ogni pacchetto per le richieste e per le risposte, come vengono codificati i comandi e i dati.
-
-Di seguito il template di documentazione:
-
-## 1. Panoramica
-
-- **Tipo:** (binario o testuale)  
-- **Porta Utilizzate:**  
+Il protocollo implementato è un protocollo testuale che consente la comunicazione tra client e server attraverso socket TCP. Utilizza una sintassi semplice e intuitiva per l'invio di comandi e la ricezione di risposte, anch'esse testuali, contenenti il risultato dell'operazione.
 
 ## 2. Struttura dei Messaggi
 
-### 2.1. Protocollo binario
-
-Descrivi la struttura dei messaggi binari scambiati.
-
-| Nome Campo    | Offset (byte) | Lunghezza (byte) | Tipo Dato | Descrizione                 | Esempio Valore |
-|---------------|---------------|------------------|-----------|-----------------------------|----------------|
-| Header        | 0             | 2                | uint16    | Conando     | 0x0102         |
-| Lung. Payload | 2             | 2                | uint16    | Lunghezza del messagio       | 0x0010         |
-| Payload       | 4             | variabile        | bytes     | Dati effettivi del messaggio| ...            |
-
-### 2.2. Protocollo testuale
-
-Descrivi la struttura dei messaggi testuali scambiati.
-
-- **Encoding:** (UTF-8/ASCII/Altro)
-- **Fine linea:** (LF/CRLF)
-- **Delimitatori Messaggio:** (es. newline, byte NULL)
+- **Encoding:** UTF-8
+- **Fine linea:** LF
+- **Delimitatori Messaggio:** Underscore (`_`)
 
 **Esempio:**
 ```
-COMANDO arg1 arg2\r\n
+POST_buono-1_{"id":1,"importo":12.0,"tipo":"cinema","isConsumato":false,"dataCreazione":"2023-10-01","dataConsumo":null,"CFProprietario":"ABCDEF11A11A111A"}
 ```
 
 #### Comandi
 
-| Comando | Parametri         | Descrizione                                | Esempio                |
-|---------|-------------------|--------------------------------------------|------------------------|
-| SET     | chiave, valore    | Imposta il valore alla chiave              | `LOGIN chiave1 42`   |
-| GET     | chiave            | Restituice il valore associato alla chiave | `GET chiave1`      |
-| QUIT    |                   | Chiude la connessione                      | `QUIT`                 |
+| Comando | Parametri           | Descrizione                                | Esempio          |
+|---------|---------------------|--------------------------------------------|------------------|
+| POST    | chiave, valore      | Imposta il valore alla chiave              | `POST key1 val1` |
+| GET     | chiave              | Restituice il valore associato alla chiave | `GET key1`       |
+| PUT     | chiave, valore      | Modifica il valore associato alla chiave   | `PUT key1 val2`  |
+| DELETE  | chiave              | Rimuove la chiave e il valore associato    | `DELETE key1`    |
+| KEYS    |                     | Restituisce tutte le chiavi                | `KEYS`           |
+| NAME    |                     | Restituisce il nome del database           | `NAME`           |
 
 
 ## 3. Gestione degli Errori
-
-- **Protocollo binario:**  
-  - Codici errore e loro significato
-  - Formato messaggio di errore
-
-- **Protocollo testuale:**  
-  - Risposte di errore (es. `ERR <codice> <descrizione>`)
+  - Risposte di errore:
+    - Nel caso in cui un comando non sia riconosciuto: "Unknown command: " + command.
+    - Nel caso in cui un comando non abbia i parametri corretti: 0.
+    - Nel caso di errori interni al database viene sollevata un'eccezione.
   - Esempi di messaggi di errore
+    - `Unknown command: POST_utente-ABCDEF11A11A111A_{"codiceFiscale":"ABCDEF11A11A111A","cognome":"Rossi","email":"
 
 ## 4. Scambio di Esempio
 
-### 4.1. Protocollo binario
-
 ```
-Client → Server: [Hex dump o dettaglio dei campi]
-Server → Client: [Esempio di risposta]
-```
-
-### 4.2. Protocollo testuale
-
-```
-Client: SET ciao mondo
-Server: OK
-Client: GET ciao
-Server: OK, mondo
+Client: POST_utente-ABCDEF11A11A111A_{"codiceFiscale":"ABCDEF11A11A111A","cognome":"Rossi","email":"mario.rossi@gmail.com","nome":"Mario","saldoConvertitoInBuoni":123.0,"saldoDisponibile":377.0,"saldoUtilizzato":0.0}
+Server: 1
+Client: GET_utente-ABCDEF11A11A111A
+Server: {"codiceFiscale":"ABCDEF11A11A111A","cognome":"Rossi","email":"mario.rossi@gmail.com","nome":"Mario","saldoConvertitoInBuoni":123.0,"saldoDisponibile":377.0,"saldoUtilizzato":0.0}
 ```
