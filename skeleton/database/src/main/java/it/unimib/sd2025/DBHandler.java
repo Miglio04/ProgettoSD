@@ -31,7 +31,7 @@ public class DBHandler {
      */
     public String processInput() {
         // Split the input string into substrings based on whitespace
-        String[] tokens = inputString.split("_");
+        String[] tokens = inputString.split("_+");
         String command = tokens[0];
         String key = tokens.length > 1 ? tokens[1].trim() : null;
         String value = tokens.length > 2 ? tokens[2].trim() : null;
