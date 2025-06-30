@@ -9,7 +9,7 @@
         <input id="logout-button" type="button" value="Log Out" onclick="window.location.href='index.html'">
 
         <hr/>
-
+        <!-- Dati profilo utente -->
         <h3>Dettagli Profilo</h3>
 
         <ul>
@@ -18,7 +18,7 @@
             <li><b>Cognome: </b><span id="text-cognome"></span></li>
             <li><b>Email: </b><span id="text-email"></span></li>
         </ul>
-
+        <!-- Dati saldo -->
         <h3>Contributo</h3>
         
         <ul>
@@ -30,7 +30,7 @@
         <input id="input-list" type="button" value="Vai alla lista dei buoni">
 
         <h3 id="h3-text"></h3>
-
+        <!-- Form per creare un nuovo buono -->
         <form id="input-form">
             <p>
                 <label for="importo">Importo:</label>
@@ -72,6 +72,7 @@
 
             window.onload = init();
 
+            // Carica i dati dell'utente
             async function loadUtente() {
                 try {
                     document.getElementById("title-text").innerText = `Home - Utente ${cf}`;
@@ -97,6 +98,7 @@
 
                     if(user["saldoDisponibile"] <= 0) {
                         document.getElementById("input-form").hidden = true;
+                        document.getElementById("h3-text").innerText = "";
                     } else {
                         document.getElementById("h3-text").innerText = "Crea Buono";
                     }
@@ -106,6 +108,7 @@
                 }
             }
 
+            // Gestisce la creazione di un nuovo buono
             async function createBuono(event) {
                 event.preventDefault();
 
@@ -128,7 +131,7 @@
                     console.error(error.message);
                 }
             }
-
+            
             async function init() {
                 await loadUtente();
 

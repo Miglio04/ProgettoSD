@@ -14,7 +14,7 @@ async function getBuoni(cf) {
     } 
 }
 
-// Effettua la chiamata GET "/utenti/{cf}/buoni/{id}" e restituisce il buono dal JSON.
+// Effettua la chiamata GET "/utenti/{cf}/buoni/{id}" e restituisce il buono.
 async function getBuono(cf, id) {
     const endpoint = `${API_URI}/utenti/${cf}/buoni/${id}`;
 
@@ -30,7 +30,7 @@ async function getBuono(cf, id) {
     } 
 }
 
-// Effettua la chiamata POST "/utenti/{cf}/buoni" e restituisce l'ID del buono creato.
+// Effettua la chiamata POST "/utenti/{cf}/buoni".
 async function postBuono(cf, buono) {
     const endpoint = `${API_URI}/utenti/${cf}/buoni`;
 
@@ -51,7 +51,7 @@ async function postBuono(cf, buono) {
     }  
 }
 
-// 
+// Effetua la chiamata PUT "/utenti/{cf}/buoni/{id}/consuma" per consumare un buono.
 async function consumaBuono(cf, id) {
     const endpoint = `${API_URI}/utenti/${cf}/buoni/${id}/consuma`;
 
@@ -71,7 +71,7 @@ async function consumaBuono(cf, id) {
     }  
 }
 
-// 
+// Effettua la chiamata PUT "/utenti/{cf}/buoni/{id}/tipo" per modificare il tipo di un buono.
 async function putBuono(cf, id, valore) {
     const endpoint = `${API_URI}/utenti/${cf}/buoni/${id}/tipo`;
 
@@ -92,7 +92,7 @@ async function putBuono(cf, id, valore) {
     }  
 }
 
-//
+// Effettua la chiamata DELETE "/utenti/{cf}/buoni/{id}" per eliminare un buono.
 async function deleteBuono(cf, id) {
     const endpoint = `${API_URI}/utenti/${cf}/buoni/${id}`;
 

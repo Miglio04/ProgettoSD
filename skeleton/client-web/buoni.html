@@ -8,7 +8,7 @@
         <input id="profile-button" type="button" value="Torna al profilo">
 
         <hr/>
-
+        <!-- Tabella dei buoni -->
         <table border="1">
             <thead>
                 <tr>
@@ -34,6 +34,7 @@
 
             window.onload = init();
 
+            // Carica la lista dei buoni dell'utente
             async function loadBuoni() {
                 document.getElementById("title-text").innerText = `Lista buoni - ${cf}`;
                 document.getElementById("h2-text").innerText = `Lista buoni di ${cf}`;
@@ -54,6 +55,7 @@
                 }
             }
 
+            // Aggiunge una riga alla tabella per ogni buono
             async function addBuono(buono) {
                 let id = buono["id"];
 
@@ -90,6 +92,7 @@
                 action.appendChild(tasto);
             }
 
+            // Rimuove un buono dalla lista
             async function removeBuono(id) {
                 try {
                     await deleteBuono(cf, id);

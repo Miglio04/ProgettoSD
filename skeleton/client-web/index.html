@@ -6,7 +6,7 @@
   <body data-server-no-reload>
 
     <h2>Log In</h2>
-
+    <!-- Form di Login -->
     <form id="login-form">
       <p>
         <label>CF:</label>
@@ -23,7 +23,7 @@
     </form>
 
     <hr/>
-
+    <!-- Form per la registrazione dell'utente -->
     <h2>Registrazione utente</h2>
 
     <form id="input-form">
@@ -85,7 +85,7 @@
         
         try {
           await postUtente(utente);
-          alert("Utente creato!");
+          alert("Utente Registrato!");
         } catch (error) {
             alert(error.message);
             console.error(error.message);
@@ -93,6 +93,7 @@
 
       }
 
+      // Funzione che gestisce il login
       async function logIn(event) {
         event.preventDefault();
 
@@ -107,7 +108,7 @@
             console.error(error.message);
         }
       }
-
+      
       async function init() {
         let login = document.getElementById("login-form");
         login.addEventListener("submit", logIn);

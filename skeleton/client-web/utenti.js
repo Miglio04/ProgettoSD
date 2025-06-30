@@ -1,4 +1,4 @@
-//
+// Effettua la chiamata GET "/admin" e restituisce i dati globali.
 async function getDati() {
     const endpoint = `${API_URI}/admin`;
 
@@ -14,7 +14,7 @@ async function getDati() {
     }
 }
 
-// Effettua la chiamata GET "/utenti/{cf}" e restituisce l'utente dal JSON.
+// Effettua la chiamata GET "/utenti/{cf}" e restituisce l'utente.
 async function getUtente(cf) {
     const endpoint = `${API_URI}/utenti/${cf}`;
 

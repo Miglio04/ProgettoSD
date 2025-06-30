@@ -5,7 +5,7 @@
     
     <body data-server-no-reload>
         <h2>Stato Globale del Sistema</h2>
-
+        <!-- Lista delle statistiche globali del sistema -->
         <ul>
             <li><b>Numero utenti: </b><span id="text-num"></span></li>
             <li><b>Somma dei contributi disponibile: </b><span id="text-sum"></span></li>
@@ -21,6 +21,7 @@
         <script>
             window.onload = init();
 
+            // Carica i dati globali dal server
             async function loadDati() {
                 try {
                     let dati = await getDati();
